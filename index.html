@@ -7,7 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-color: #0b090d;
+      --bg-color: #09080b;
       --text-dark: #f4ece0;
       --accent-red: #b83227;
       --gloss-blue: #64b5f6;
@@ -37,6 +37,7 @@
       transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
+    /* Left / Center Map Stage */
     .map-panel {
       width: 100%;
       min-height: 100vh;
@@ -44,11 +45,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem 1rem 2.5rem;
+      padding: 1.25rem 1.25rem 1.75rem;
       background:
-        radial-gradient(circle at 50% 15%, rgba(201, 162, 77, 0.12), transparent 55%),
-        radial-gradient(circle at 50% 85%, rgba(184, 50, 39, 0.14), transparent 60%),
-        linear-gradient(180deg, #0d0a10 0%, #08070a 100%);
+        radial-gradient(circle at 50% 8%, rgba(201, 162, 77, 0.14), transparent 55%),
+        radial-gradient(circle at 50% 92%, rgba(184, 50, 39, 0.16), transparent 60%),
+        linear-gradient(180deg, #0d0a10 0%, #070609 100%);
       transition: width 0.45s cubic-bezier(0.25, 1, 0.5, 1), padding 0.45s ease;
     }
 
@@ -59,109 +60,122 @@
       height: 100vh;
       min-height: 100vh;
       border-right: 1px solid rgba(201, 162, 77, 0.28);
-      background: linear-gradient(180deg, #100d13 0%, #08070a 100%);
+      background: linear-gradient(180deg, #100d13 0%, #070609 100%);
       overflow-y: auto;
       justify-content: flex-start;
-      padding-top: 1.75rem;
+      padding-top: 1.5rem;
     }
 
     .map-title {
       font-family: 'Cinzel', serif;
-      font-size: clamp(1.3rem, 2.3vw, 2rem);
+      font-size: clamp(1.25rem, 2.2vw, 1.95rem);
       font-weight: 800;
       letter-spacing: 0.06em;
       text-align: center;
-      margin-bottom: 1.15rem;
+      margin-bottom: 1rem;
       color: #f4ece0;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
     }
 
-    /* Artwork Stage where each tier of the painting is an interactive clickable zone */
-    .inferno-stage {
-      position: relative;
+    /* Broken-down Widescreen Composition:
+       Left Fresco Wing + Central Interactive Painted Tier Slices + Right Fresco Wing */
+    .inferno-composition {
       width: 100%;
-      max-width: 820px;
+      max-width: 1220px;
+      display: grid;
+      grid-template-columns: 1fr minmax(320px, 600px) 1fr;
+      align-items: stretch;
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(201, 162, 77, 0.35);
-      background: #070608;
-      user-select: none;
+      background: #08070a;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(201, 162, 77, 0.32);
     }
 
-    .inferno-artwork {
+    .app-container.split-active .inferno-composition {
+      grid-template-columns: 1fr;
+      max-width: 560px;
+    }
+
+    .fresco-wing {
+      position: relative;
+      overflow: hidden;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+
+    .wing-left {
+      background-image: url('assets/wing-left.png');
+      background-position: right center;
+    }
+
+    .wing-right {
+      background-image: url('assets/wing-right.png');
+      background-position: left center;
+    }
+
+    .app-container.split-active .fresco-wing {
+      display: none;
+    }
+
+    /* Center Column: Each painted tier slice IS a standalone <button> element */
+    .funnel-slices {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #08070a;
+      gap: 2px;
+    }
+
+    /* When hovering any tier button, dim the other tiers slightly so the hovered tier stands out */
+    .funnel-slices.has-hover .tier-btn:not(:hover):not(.active) {
+      filter: brightness(0.54) saturate(0.72);
+    }
+
+    .tier-btn {
+      display: block;
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0 auto;
+      cursor: pointer;
+      position: relative;
+      line-height: 0;
+      transition: transform 0.24s ease, filter 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .tier-btn img {
       display: block;
       width: 100%;
       height: auto;
-      transition: filter 0.3s ease, transform 0.35s ease;
-    }
-
-    /* Subtle overall dim when hovering over a specific clickable zone in the painting */
-    .inferno-stage.has-zone-hover .inferno-artwork {
-      filter: brightness(0.62) saturate(0.8);
-    }
-
-    /* Clickable transparent hotspot zones aligned to Gate + Circles 1..9 in the 16:9 illustration */
-    .hotspot-zone {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      background: transparent;
-      border: 1.5px solid transparent;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding-right: 14px;
-    }
-
-    .zone-pill {
-      opacity: 0;
-      transform: translateX(6px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      background: rgba(12, 10, 14, 0.9);
-      color: #f6e7c1;
-      border: 1px solid rgba(230, 195, 115, 0.75);
-      font-family: 'Cinzel', serif;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      padding: 3px 9px;
-      border-radius: 4px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
       pointer-events: none;
-      white-space: nowrap;
+      user-select: none;
     }
 
-    .hotspot-zone:hover,
-    .hotspot-zone:focus-visible,
-    .hotspot-zone.active {
-      background: rgba(240, 207, 133, 0.11);
-      border-color: rgba(240, 207, 133, 0.72);
-      box-shadow: inset 0 0 24px rgba(240, 207, 133, 0.16), 0 0 18px rgba(201, 162, 77, 0.25);
+    .tier-btn:hover,
+    .tier-btn:focus-visible {
+      transform: scale(1.035);
+      filter: brightness(1.18) contrast(1.06) drop-shadow(0 0 14px rgba(235, 198, 115, 0.55));
       outline: none;
       z-index: 5;
     }
 
-    .hotspot-zone:hover .zone-pill,
-    .hotspot-zone:focus-visible .zone-pill,
-    .hotspot-zone.active .zone-pill {
-      opacity: 1;
-      transform: translateX(0);
+    .tier-btn.active {
+      transform: scale(1.03);
+      filter: brightness(1.16) drop-shadow(0 0 16px rgba(201, 162, 77, 0.72));
+      z-index: 6;
     }
 
-    /* Vertical & horizontal coordinates calibrated to the 16:9 medieval funnel painting */
-    .zone-gate       { top: 2%;    width: 48%; height: 15.5%; }
-    .zone-limbo      { top: 18.2%; width: 47%; height: 7.4%;  }
-    .zone-lust       { top: 25.8%; width: 43%; height: 7.6%;  }
-    .zone-gluttony   { top: 33.6%; width: 39%; height: 7.5%;  }
-    .zone-greed      { top: 41.3%; width: 35%; height: 7.6%;  }
-    .zone-anger      { top: 49.1%; width: 31%; height: 7.5%;  }
-    .zone-heresy     { top: 56.8%; width: 27%; height: 7.5%;  }
-    .zone-violence   { top: 64.5%; width: 23.5%; height: 7.5%; }
-    .zone-fraud      { top: 72.2%; width: 20%; height: 7.5%;  }
-    .zone-treachery  { top: 79.9%; width: 18.5%; height: 16.5%; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; }
+    /* Proportional widths matching the exact horizontal crop of each slice */
+    .b-gate      { width: 100%; }
+    .b-limbo     { width: 100%; }
+    .b-lust      { width: 92.5%; }
+    .b-gluttony  { width: 83.8%; }
+    .b-greed     { width: 75.5%; }
+    .b-anger     { width: 67.2%; }
+    .b-heresy    { width: 58.5%; }
+    .b-violence  { width: 49.8%; }
+    .b-fraud     { width: 41.5%; }
+    .b-treachery { width: 37.0%; }
 
     .map-hint {
       margin-top: 0.75rem;
@@ -414,6 +428,16 @@
       border-radius: 8px;
     }
 
+    @media (max-width: 900px) {
+      .inferno-composition {
+        grid-template-columns: 1fr;
+        max-width: 560px;
+      }
+      .fresco-wing {
+        display: none;
+      }
+    }
+
     @media (max-width: 850px) {
       .app-container.split-active {
         flex-direction: column;
@@ -435,10 +459,6 @@
         min-height: 75vh;
         overflow-y: visible;
       }
-
-      .zone-pill {
-        display: none;
-      }
     }
   </style>
 </head>
@@ -449,46 +469,58 @@
   <div class="map-panel" id="mapPanel">
     <h1 class="map-title">DANTE&rsquo;S INFERNO: 9 CIRCLES OF HELL</h1>
 
-    <div class="inferno-stage" id="infernoStage">
-      <img
-        src="inferno-medieval-funnel.png"
-        alt="Medieval Catholic illustration of Dante's Inferno 9 Circles Funnel"
-        class="inferno-artwork"
-      />
+    <div class="inferno-composition">
+      <!-- Left Flanking Medieval Fresco Component -->
+      <div class="fresco-wing wing-left" aria-hidden="true"></div>
 
-      <button class="hotspot-zone zone-gate" id="btn-gate" type="button" onclick="openRegion('gate')" aria-label="Gate of Hell">
-        <span class="zone-pill">GATE OF HELL</span>
-      </button>
-      <button class="hotspot-zone zone-limbo" id="btn-limbo" type="button" onclick="openRegion('limbo')" aria-label="1. Limbo">
-        <span class="zone-pill">1. LIMBO</span>
-      </button>
-      <button class="hotspot-zone zone-lust" id="btn-lust" type="button" onclick="openRegion('lust')" aria-label="2. Lust">
-        <span class="zone-pill">2. LUST</span>
-      </button>
-      <button class="hotspot-zone zone-gluttony" id="btn-gluttony" type="button" onclick="openRegion('gluttony')" aria-label="3. Gluttony">
-        <span class="zone-pill">3. GLUTTONY</span>
-      </button>
-      <button class="hotspot-zone zone-greed" id="btn-greed" type="button" onclick="openRegion('greed')" aria-label="4. Greed">
-        <span class="zone-pill">4. GREED</span>
-      </button>
-      <button class="hotspot-zone zone-anger" id="btn-anger" type="button" onclick="openRegion('anger')" aria-label="5. Anger">
-        <span class="zone-pill">5. ANGER</span>
-      </button>
-      <button class="hotspot-zone zone-heresy" id="btn-heresy" type="button" onclick="openRegion('heresy')" aria-label="6. Heresy">
-        <span class="zone-pill">6. HERESY</span>
-      </button>
-      <button class="hotspot-zone zone-violence" id="btn-violence" type="button" onclick="openRegion('violence')" aria-label="7. Violence">
-        <span class="zone-pill">7. VIOLENCE</span>
-      </button>
-      <button class="hotspot-zone zone-fraud" id="btn-fraud" type="button" onclick="openRegion('fraud')" aria-label="8. Fraud">
-        <span class="zone-pill">8. FRAUD</span>
-      </button>
-      <button class="hotspot-zone zone-treachery" id="btn-treachery" type="button" onclick="openRegion('treachery')" aria-label="9. Treachery (Satan)">
-        <span class="zone-pill">9. TREACHERY (SATAN)</span>
-      </button>
+      <!-- Center Funnel: Each Tier of the Painting IS an Individual Interactive Button -->
+      <div class="funnel-slices" id="funnelSlices">
+        <button class="tier-btn b-gate" id="btn-gate" type="button" onclick="openRegion('gate')" aria-label="Gate of Hell">
+          <img src="assets/tier-gate.png" alt="Gate of Hell" />
+        </button>
+
+        <button class="tier-btn b-limbo" id="btn-limbo" type="button" onclick="openRegion('limbo')" aria-label="1. Limbo">
+          <img src="assets/tier-limbo.png" alt="1. Limbo" />
+        </button>
+
+        <button class="tier-btn b-lust" id="btn-lust" type="button" onclick="openRegion('lust')" aria-label="2. Lust">
+          <img src="assets/tier-lust.png" alt="2. Lust" />
+        </button>
+
+        <button class="tier-btn b-gluttony" id="btn-gluttony" type="button" onclick="openRegion('gluttony')" aria-label="3. Gluttony">
+          <img src="assets/tier-gluttony.png" alt="3. Gluttony" />
+        </button>
+
+        <button class="tier-btn b-greed" id="btn-greed" type="button" onclick="openRegion('greed')" aria-label="4. Greed">
+          <img src="assets/tier-greed.png" alt="4. Greed" />
+        </button>
+
+        <button class="tier-btn b-anger" id="btn-anger" type="button" onclick="openRegion('anger')" aria-label="5. Anger">
+          <img src="assets/tier-anger.png" alt="5. Anger" />
+        </button>
+
+        <button class="tier-btn b-heresy" id="btn-heresy" type="button" onclick="openRegion('heresy')" aria-label="6. Heresy">
+          <img src="assets/tier-heresy.png" alt="6. Heresy" />
+        </button>
+
+        <button class="tier-btn b-violence" id="btn-violence" type="button" onclick="openRegion('violence')" aria-label="7. Violence">
+          <img src="assets/tier-violence.png" alt="7. Violence" />
+        </button>
+
+        <button class="tier-btn b-fraud" id="btn-fraud" type="button" onclick="openRegion('fraud')" aria-label="8. Fraud">
+          <img src="assets/tier-fraud.png" alt="8. Fraud" />
+        </button>
+
+        <button class="tier-btn b-treachery" id="btn-treachery" type="button" onclick="openRegion('treachery')" aria-label="9. Treachery (Satan)">
+          <img src="assets/tier-treachery.png" alt="9. Treachery (Satan)" />
+        </button>
+      </div>
+
+      <!-- Right Flanking Medieval Fresco Component -->
+      <div class="fresco-wing wing-right" aria-hidden="true"></div>
     </div>
 
-    <p class="map-hint">Move over or click any circle in the illustration to inspect its Cantos.</p>
+    <p class="map-hint">Click any circle in the illustration to inspect its Cantos.</p>
   </div>
 
   <!-- RIGHT: CANTO READER -->
@@ -655,7 +687,7 @@
     const app = document.getElementById('app');
     app.classList.add('split-active');
 
-    document.querySelectorAll('.hotspot-zone').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tier-btn').forEach(btn => btn.classList.remove('active'));
     const activeBtn = document.getElementById('btn-' + regionKey);
     if (activeBtn) activeBtn.classList.add('active');
 
@@ -757,7 +789,7 @@
 
     clearPinnedGlosses();
     app.classList.remove('split-active');
-    document.querySelectorAll('.hotspot-zone').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tier-btn').forEach(btn => btn.classList.remove('active'));
 
     readerPanel.scrollTop = 0;
     if (mapPanel) mapPanel.scrollTop = 0;
@@ -766,15 +798,15 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  (function initHotspotFocus() {
-    const stage = document.getElementById('infernoStage');
-    if (!stage) return;
-    const zones = stage.querySelectorAll('.hotspot-zone');
-    zones.forEach(zone => {
-      zone.addEventListener('mouseenter', () => stage.classList.add('has-zone-hover'));
-      zone.addEventListener('mouseleave', () => stage.classList.remove('has-zone-hover'));
-      zone.addEventListener('focus', () => stage.classList.add('has-zone-hover'));
-      zone.addEventListener('blur', () => stage.classList.remove('has-zone-hover'));
+  (function initTierFocus() {
+    const container = document.getElementById('funnelSlices');
+    if (!container) return;
+    const buttons = container.querySelectorAll('.tier-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('mouseenter', () => container.classList.add('has-hover'));
+      btn.addEventListener('mouseleave', () => container.classList.remove('has-hover'));
+      btn.addEventListener('focus', () => container.classList.add('has-hover'));
+      btn.addEventListener('blur', () => container.classList.remove('has-hover'));
     });
   })();
 </script>
