@@ -62,8 +62,8 @@
       border-right: 1px solid rgba(201, 162, 77, 0.28);
       background: linear-gradient(180deg, #100d13 0%, #070609 100%);
       overflow-y: auto;
-      justify-content: flex-start;
-      padding-top: 1.5rem;
+      justify-content: center;
+      padding: 1.5rem 1rem;
     }
 
     .map-title {
@@ -77,7 +77,7 @@
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
     }
 
-    /* Bức tranh nguyên bản liền khối, không khe hở, không khoảng đen */
+    /* Bức tranh nguyên bản liền khối, khớp 100% ở mọi kích thước */
     .inferno-composition {
       position: relative;
       width: 100%;
@@ -86,6 +86,12 @@
       overflow: hidden;
       background: #08070a;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(201, 162, 77, 0.32);
+    }
+
+    /* Khi mở Reader: crop nhẹ 2 cánh ngoài nhưng vẫn giữ tranh nền bao quanh phễu, không bao giờ lộ nền đen */
+    .app-container.split-active .inferno-composition {
+      max-width: 560px;
+      aspect-ratio: 10 / 9;
     }
 
     .full-backdrop {
@@ -97,100 +103,102 @@
       transition: filter 0.25s ease;
     }
 
-    /* Làm tối nhẹ bức tranh tổng thể khi người dùng đang rê chuột vào 1 tầng */
-    .inferno-composition.has-hover .full-backdrop {
-      filter: brightness(0.55) saturate(0.75);
+    .app-container.split-active .full-backdrop {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
     }
 
-    /* Khung chứa 10 nút bấm xếp chồng chính xác lên cột giữa của bức tranh */
-    .funnel-slices {
+    /* Làm dịu tối nền xung quanh khi rê chuột vào hoặc đã chọn 1 tầng */
+    .inferno-composition.has-hover .full-backdrop,
+    .inferno-composition.has-active .full-backdrop {
+      filter: brightness(0.46) saturate(0.72);
+    }
+
+    /* Lớp phủ tương tác khớp 1-1 tuyệt đối lên toàn bộ khung hình bức tranh */
+    .tier-overlay-layer {
       position: absolute;
-      top: 0;
-      bottom: 0;
+      inset: 0;
+    }
+
+    .app-container.split-active .tier-overlay-layer {
+      width: 160%;
       left: 50%;
       transform: translateX(-50%);
-      width: 49.18%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0;
-    }
-
-    /* Khi mở Reader ở chế độ chia đôi màn hình */
-    .app-container.split-active .inferno-composition {
-      max-width: 560px;
-    }
-
-    .app-container.split-active .full-backdrop {
-      display: none;
-    }
-
-    .app-container.split-active .funnel-slices {
-      position: static;
-      transform: none;
-      width: 100%;
+      height: 100%;
     }
 
     .tier-btn {
-      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       border: none;
       background: transparent;
       padding: 0;
-      margin: 0 auto;
       cursor: pointer;
-      position: relative;
-      line-height: 0;
-      transition: transform 0.22s ease, filter 0.22s ease, opacity 0.22s ease;
+      transition: filter 0.22s ease, opacity 0.22s ease;
     }
 
     .tier-btn img {
       display: block;
       width: 100%;
-      height: auto;
+      height: 100%;
+      object-fit: cover;
       pointer-events: none;
       user-select: none;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.2s ease, filter 0.22s ease;
     }
 
-    /* Khi di chuột hoặc đang chọn tầng đó -> hiện ảnh cắt sắc nét & viền sáng */
+    /* Khi di chuột hoặc đang chọn tầng -> hiện vùng cắt sắc nét từ chính ảnh gốc */
     .tier-btn:hover img,
     .tier-btn:focus-visible img,
     .tier-btn.active img {
       opacity: 1;
-    }
-
-    /* Ở chế độ thu gọn (split-active), luôn hiện các tầng */
-    .app-container.split-active .tier-btn img {
-      opacity: 1;
+      filter: brightness(1.18) contrast(1.06);
     }
 
     .tier-btn:hover,
-    .tier-btn:focus-visible {
-      transform: scale(1.035);
-      filter: brightness(1.18) contrast(1.06) drop-shadow(0 0 14px rgba(235, 198, 115, 0.65));
+    .tier-btn:focus-visible,
+    .tier-btn.active {
+      filter: drop-shadow(0 0 14px rgba(235, 198, 115, 0.85));
       outline: none;
       z-index: 5;
     }
 
-    .tier-btn.active {
-      transform: scale(1.03);
-      filter: brightness(1.16) drop-shadow(0 0 16px rgba(201, 162, 77, 0.78));
-      z-index: 6;
+    /* Tọa độ hình thang ôm sát từng tầng của phễu trên bức tranh gốc (tính theo % chiều rộng x chiều cao) */
+    .b-gate {
+      clip-path: polygon(31.5% 2.0%, 68.5% 2.0%, 68.5% 25.2%, 31.5% 25.2%);
     }
-
-    /* Chiều rộng khớp với từng tầng của phễu */
-    .b-gate      { width: 100%; }
-    .b-limbo     { width: 100%; }
-    .b-lust      { width: 92.5%; }
-    .b-gluttony  { width: 83.8%; }
-    .b-greed     { width: 75.5%; }
-    .b-anger     { width: 67.2%; }
-    .b-heresy    { width: 58.5%; }
-    .b-violence  { width: 49.8%; }
-    .b-fraud     { width: 41.5%; }
-    .b-treachery { width: 37.0%; }
+    .b-limbo {
+      clip-path: polygon(31.5% 25.3%, 68.5% 25.3%, 66.8% 33.4%, 33.2% 33.4%);
+    }
+    .b-lust {
+      clip-path: polygon(33.2% 33.5%, 66.8% 33.5%, 65.1% 41.3%, 34.9% 41.3%);
+    }
+    .b-gluttony {
+      clip-path: polygon(34.9% 41.4%, 65.1% 41.4%, 63.4% 49.0%, 36.6% 49.0%);
+    }
+    .b-greed {
+      clip-path: polygon(36.6% 49.1%, 63.4% 49.1%, 61.7% 56.7%, 38.3% 56.7%);
+    }
+    .b-anger {
+      clip-path: polygon(38.3% 56.8%, 61.7% 56.8%, 60.0% 64.4%, 40.0% 64.4%);
+    }
+    .b-heresy {
+      clip-path: polygon(40.0% 64.5%, 60.0% 64.5%, 58.3% 72.1%, 41.7% 72.1%);
+    }
+    .b-violence {
+      clip-path: polygon(41.7% 72.2%, 58.3% 72.2%, 56.6% 79.8%, 43.4% 79.8%);
+    }
+    .b-fraud {
+      clip-path: polygon(43.4% 79.9%, 56.6% 79.9%, 55.2% 87.2%, 44.8% 87.2%);
+    }
+    .b-treachery {
+      clip-path: polygon(44.8% 87.3%, 55.2% 87.3%, 55.2% 98.0%, 44.8% 98.0%);
+    }
 
     .map-hint {
       margin-top: 0.75rem;
@@ -478,46 +486,46 @@
       <!-- Bức tranh gốc liền mạch làm nền -->
       <img src="inferno-clean-full.png" alt="Dante's Inferno Map" class="full-backdrop" />
 
-      <!-- 10 Nút bấm trong suốt xếp chồng lên từng tầng, chỉ sáng lên khi hover/chọn -->
-      <div class="funnel-slices" id="funnelSlices">
+      <!-- 10 vùng tương tác cắt bằng clip-path ôm sát từng tầng trên chính bức tranh gốc -->
+      <div class="tier-overlay-layer" id="funnelSlices">
         <button class="tier-btn b-gate" id="btn-gate" type="button" onclick="openRegion('gate')" aria-label="Gate of Hell">
-          <img src="tier-gate.png" alt="Gate of Hell" />
+          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
         </button>
 
         <button class="tier-btn b-limbo" id="btn-limbo" type="button" onclick="openRegion('limbo')" aria-label="1. Limbo">
-          <img src="tier-limbo.png" alt="1. Limbo" />
+          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
         </button>
 
         <button class="tier-btn b-lust" id="btn-lust" type="button" onclick="openRegion('lust')" aria-label="2. Lust">
-          <img src="tier-lust.png" alt="2. Lust" />
+          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
         </button>
 
         <button class="tier-btn b-gluttony" id="btn-gluttony" type="button" onclick="openRegion('gluttony')" aria-label="3. Gluttony">
-          <img src="tier-gluttony.png" alt="3. Gluttony" />
+          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
         </button>
 
         <button class="tier-btn b-greed" id="btn-greed" type="button" onclick="openRegion('greed')" aria-label="4. Greed">
-          <img src="tier-greed.png" alt="4. Greed" />
+          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
         </button>
 
         <button class="tier-btn b-anger" id="btn-anger" type="button" onclick="openRegion('anger')" aria-label="5. Anger">
-          <img src="tier-anger.png" alt="5. Anger" />
+          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
         </button>
 
         <button class="tier-btn b-heresy" id="btn-heresy" type="button" onclick="openRegion('heresy')" aria-label="6. Heresy">
-          <img src="tier-heresy.png" alt="6. Heresy" />
+          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
         </button>
 
         <button class="tier-btn b-violence" id="btn-violence" type="button" onclick="openRegion('violence')" aria-label="7. Violence">
-          <img src="tier-violence.png" alt="7. Violence" />
+          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
         </button>
 
         <button class="tier-btn b-fraud" id="btn-fraud" type="button" onclick="openRegion('fraud')" aria-label="8. Fraud">
-          <img src="tier-fraud.png" alt="8. Fraud" />
+          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
         </button>
 
         <button class="tier-btn b-treachery" id="btn-treachery" type="button" onclick="openRegion('treachery')" aria-label="9. Treachery (Satan)">
-          <img src="tier-treachery.png" alt="9. Treachery (Satan)" />
+          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -686,7 +694,9 @@
 
   function openRegion(regionKey) {
     const app = document.getElementById('app');
+    const composition = document.getElementById('infernoComposition');
     app.classList.add('split-active');
+    if (composition) composition.classList.add('has-active');
 
     document.querySelectorAll('.tier-btn').forEach(btn => btn.classList.remove('active'));
     const activeBtn = document.getElementById('btn-' + regionKey);
@@ -787,9 +797,11 @@
     const app = document.getElementById('app');
     const readerPanel = document.getElementById('readerPanel');
     const mapPanel = document.getElementById('mapPanel');
+    const composition = document.getElementById('infernoComposition');
 
     clearPinnedGlosses();
     app.classList.remove('split-active');
+    if (composition) composition.classList.remove('has-active');
     document.querySelectorAll('.tier-btn').forEach(btn => btn.classList.remove('active'));
 
     readerPanel.scrollTop = 0;
