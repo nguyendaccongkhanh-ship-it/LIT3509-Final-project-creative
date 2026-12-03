@@ -447,14 +447,14 @@
 
         <svg class="svg-overlay" id="funnelSlices" viewBox="0 0 1000 667" preserveAspectRatio="none">
           <defs>
-            <!-- Gate of Hell: Nâng vòm giữa bao trọn toàn bộ chữ GATE OF HELL -->
+            <!-- Gate of Hell: Khung chữ nhật bao trọn toàn bộ cổng trên cùng -->
             <clipPath id="clip-gate">
-              <path d="M 248,125 L 248,78 Q 315,35 385,62 L 385,22 L 615,22 L 615,62 Q 685,35 752,78 L 752,125 Z" />
+              <rect x="248" y="18" width="504" height="107" />
             </clipPath>
 
-            <!-- 1. Limbo: Căn lọt lòng 2 trụ ngoài, bo nhẹ bậc đá hai góc -->
+            <!-- 1. Limbo: Khung chữ nhật vuông vức ôm sát viền ngoài cùng của tầng Limbo -->
             <clipPath id="clip-limbo">
-              <path d="M 262,127 L 738,127 L 738,154 L 722,175 L 278,175 L 262,154 Z" />
+              <rect x="248" y="127" width="504" height="48" />
             </clipPath>
 
             <!-- 2. Lust -->
@@ -477,22 +477,22 @@
               <path d="M 344,324 L 656,324 L 650,351 L 634,371 L 366,371 L 350,351 Z" />
             </clipPath>
 
-            <!-- 6. Heresy: Mở rộng khớp độ dốc khung thành phố lửa -->
+            <!-- 6. Heresy -->
             <clipPath id="clip-heresy">
               <path d="M 366,373 L 634,373 L 628,400 L 612,420 L 388,420 L 372,400 Z" />
             </clipPath>
 
-            <!-- 7. Violence: Mở rộng khớp khung sông máu -->
+            <!-- 7. Violence -->
             <clipPath id="clip-violence">
               <path d="M 388,422 L 612,422 L 606,449 L 590,469 L 410,469 L 394,449 Z" />
             </clipPath>
 
-            <!-- 8. Fraud: Mở rộng khớp các rãnh Malebolge -->
+            <!-- 8. Fraud -->
             <clipPath id="clip-fraud">
               <path d="M 410,471 L 590,471 L 584,498 L 568,518 L 432,518 L 416,498 Z" />
             </clipPath>
 
-            <!-- 9. Treachery (Satan): Mở rộng bao trọn cả vùng băng, quỷ Satan & dòng chữ (SATAN) -->
+            <!-- 9. Treachery (Satan) -->
             <clipPath id="clip-treachery">
               <path d="M 432,520 L 568,520 L 568,610 L 500,646 L 432,610 Z" />
             </clipPath>
@@ -501,13 +501,13 @@
           <!-- Gate of Hell -->
           <g class="tier-group" id="btn-gate" role="button" tabindex="0" aria-label="Gate of Hell" onclick="openRegion('gate')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('gate')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-gate)" class="tier-highlight-img" />
-            <path d="M 248,125 L 248,78 Q 315,35 385,62 L 385,22 L 615,22 L 615,62 Q 685,35 752,78 L 752,125 Z" class="tier-outline" />
+            <rect x="248" y="18" width="504" height="107" class="tier-outline" />
           </g>
 
           <!-- 1. Limbo -->
           <g class="tier-group" id="btn-limbo" role="button" tabindex="0" aria-label="1. Limbo" onclick="openRegion('limbo')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('limbo')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-limbo)" class="tier-highlight-img" />
-            <path d="M 262,127 L 738,127 L 738,154 L 722,175 L 278,175 L 262,154 Z" class="tier-outline" />
+            <rect x="248" y="127" width="504" height="48" class="tier-outline" />
           </g>
 
           <!-- 2. Lust -->
