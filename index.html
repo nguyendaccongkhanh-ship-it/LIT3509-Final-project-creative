@@ -454,47 +454,47 @@
 
             <!-- 1. Limbo: Khung chữ nhật vuông vức ôm sát viền ngoài cùng của tầng Limbo -->
             <clipPath id="clip-limbo">
-              <rect x="248" y="127" width="504" height="48" />
+              <rect x="248" y="127" width="504" height="50" />
             </clipPath>
 
             <!-- 2. Lust -->
             <clipPath id="clip-lust">
-              <path d="M 278,177 L 722,177 L 716,204 L 700,224 L 300,224 L 284,204 Z" />
+              <path d="M 275,179 L 725,179 L 719,207 L 701,228 L 299,228 L 281,207 Z" />
             </clipPath>
 
-            <!-- 3. Gluttony -->
+            <!-- 3. Gluttony (Dịch xuống 4px để ôm trọn thanh dầm dưới) -->
             <clipPath id="clip-gluttony">
-              <path d="M 300,226 L 700,226 L 694,253 L 678,273 L 322,273 L 306,253 Z" />
+              <path d="M 297,230 L 703,230 L 697,258 L 679,279 L 321,279 L 303,258 Z" />
             </clipPath>
 
-            <!-- 4. Greed -->
+            <!-- 4. Greed (Dịch xuống 6px & mở rộng ngang ôm sát viền ngoài) -->
             <clipPath id="clip-greed">
-              <path d="M 322,275 L 678,275 L 672,302 L 656,322 L 344,322 L 328,302 Z" />
+              <path d="M 319,281 L 681,281 L 675,309 L 657,330 L 343,330 L 325,309 Z" />
             </clipPath>
 
-            <!-- 5. Anger -->
+            <!-- 5. Anger (Dịch xuống 8px) -->
             <clipPath id="clip-anger">
-              <path d="M 344,324 L 656,324 L 650,351 L 634,371 L 366,371 L 350,351 Z" />
+              <path d="M 341,332 L 659,332 L 653,360 L 635,381 L 365,381 L 347,360 Z" />
             </clipPath>
 
-            <!-- 6. Heresy -->
+            <!-- 6. Heresy (Dịch xuống 10px & mở rộng 2 góc ngoài) -->
             <clipPath id="clip-heresy">
-              <path d="M 366,373 L 634,373 L 628,400 L 612,420 L 388,420 L 372,400 Z" />
+              <path d="M 363,383 L 637,383 L 631,411 L 613,432 L 387,432 L 369,411 Z" />
             </clipPath>
 
-            <!-- 7. Violence -->
+            <!-- 7. Violence (Dịch xuống 12px) -->
             <clipPath id="clip-violence">
-              <path d="M 388,422 L 612,422 L 606,449 L 590,469 L 410,469 L 394,449 Z" />
+              <path d="M 385,434 L 615,434 L 609,462 L 591,483 L 409,483 L 391,462 Z" />
             </clipPath>
 
-            <!-- 8. Fraud -->
+            <!-- 8. Fraud (Dịch xuống 14px) -->
             <clipPath id="clip-fraud">
-              <path d="M 410,471 L 590,471 L 584,498 L 568,518 L 432,518 L 416,498 Z" />
+              <path d="M 407,485 L 593,485 L 587,513 L 569,534 L 431,534 L 413,513 Z" />
             </clipPath>
 
-            <!-- 9. Treachery (Satan) -->
+            <!-- 9. Treachery (Satan): Dịch xuống bắt đầu đúng thanh dầm dưới Fraud (y=536) và ôm hết đáy nhọn (y=654) -->
             <clipPath id="clip-treachery">
-              <path d="M 432,520 L 568,520 L 568,610 L 500,646 L 432,610 Z" />
+              <path d="M 429,536 L 571,536 L 571,616 L 500,654 L 429,616 Z" />
             </clipPath>
           </defs>
 
@@ -507,55 +507,55 @@
           <!-- 1. Limbo -->
           <g class="tier-group" id="btn-limbo" role="button" tabindex="0" aria-label="1. Limbo" onclick="openRegion('limbo')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('limbo')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-limbo)" class="tier-highlight-img" />
-            <rect x="248" y="127" width="504" height="48" class="tier-outline" />
+            <rect x="248" y="127" width="504" height="50" class="tier-outline" />
           </g>
 
           <!-- 2. Lust -->
           <g class="tier-group" id="btn-lust" role="button" tabindex="0" aria-label="2. Lust" onclick="openRegion('lust')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('lust')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-lust)" class="tier-highlight-img" />
-            <path d="M 278,177 L 722,177 L 716,204 L 700,224 L 300,224 L 284,204 Z" class="tier-outline" />
+            <path d="M 275,179 L 725,179 L 719,207 L 701,228 L 299,228 L 281,207 Z" class="tier-outline" />
           </g>
 
           <!-- 3. Gluttony -->
           <g class="tier-group" id="btn-gluttony" role="button" tabindex="0" aria-label="3. Gluttony" onclick="openRegion('gluttony')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('gluttony')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-gluttony)" class="tier-highlight-img" />
-            <path d="M 300,226 L 700,226 L 694,253 L 678,273 L 322,273 L 306,253 Z" class="tier-outline" />
+            <path d="M 297,230 L 703,230 L 697,258 L 679,279 L 321,279 L 303,258 Z" class="tier-outline" />
           </g>
 
           <!-- 4. Greed -->
           <g class="tier-group" id="btn-greed" role="button" tabindex="0" aria-label="4. Greed" onclick="openRegion('greed')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('greed')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-greed)" class="tier-highlight-img" />
-            <path d="M 322,275 L 678,275 L 672,302 L 656,322 L 344,322 L 328,302 Z" class="tier-outline" />
+            <path d="M 319,281 L 681,281 L 675,309 L 657,330 L 343,330 L 325,309 Z" class="tier-outline" />
           </g>
 
           <!-- 5. Anger -->
           <g class="tier-group" id="btn-anger" role="button" tabindex="0" aria-label="5. Anger" onclick="openRegion('anger')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('anger')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-anger)" class="tier-highlight-img" />
-            <path d="M 344,324 L 656,324 L 650,351 L 634,371 L 366,371 L 350,351 Z" class="tier-outline" />
+            <path d="M 341,332 L 659,332 L 653,360 L 635,381 L 365,381 L 347,360 Z" class="tier-outline" />
           </g>
 
           <!-- 6. Heresy -->
           <g class="tier-group" id="btn-heresy" role="button" tabindex="0" aria-label="6. Heresy" onclick="openRegion('heresy')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('heresy')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-heresy)" class="tier-highlight-img" />
-            <path d="M 366,373 L 634,373 L 628,400 L 612,420 L 388,420 L 372,400 Z" class="tier-outline" />
+            <path d="M 363,383 L 637,383 L 631,411 L 613,432 L 387,432 L 369,411 Z" class="tier-outline" />
           </g>
 
           <!-- 7. Violence -->
           <g class="tier-group" id="btn-violence" role="button" tabindex="0" aria-label="7. Violence" onclick="openRegion('violence')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('violence')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-violence)" class="tier-highlight-img" />
-            <path d="M 388,422 L 612,422 L 606,449 L 590,469 L 410,469 L 394,449 Z" class="tier-outline" />
+            <path d="M 385,434 L 615,434 L 609,462 L 591,483 L 409,483 L 391,462 Z" class="tier-outline" />
           </g>
 
           <!-- 8. Fraud -->
           <g class="tier-group" id="btn-fraud" role="button" tabindex="0" aria-label="8. Fraud" onclick="openRegion('fraud')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('fraud')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-fraud)" class="tier-highlight-img" />
-            <path d="M 410,471 L 590,471 L 584,498 L 568,518 L 432,518 L 416,498 Z" class="tier-outline" />
+            <path d="M 407,485 L 593,485 L 587,513 L 569,534 L 431,534 L 413,513 Z" class="tier-outline" />
           </g>
 
           <!-- 9. Treachery -->
           <g class="tier-group" id="btn-treachery" role="button" tabindex="0" aria-label="9. Treachery (Satan)" onclick="openRegion('treachery')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('treachery')">
             <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-treachery)" class="tier-highlight-img" />
-            <path d="M 432,520 L 568,520 L 568,610 L 500,646 L 432,610 Z" class="tier-outline" />
+            <path d="M 429,536 L 571,536 L 571,616 L 500,654 L 429,616 Z" class="tier-outline" />
           </g>
         </svg>
       </div>
