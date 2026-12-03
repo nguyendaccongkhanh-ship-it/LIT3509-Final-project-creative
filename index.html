@@ -496,31 +496,58 @@
   </div>
 </div>
 
+<!-- External Data Files -->
+<script src="cantos.js"></script>
+<script src="glossary.js"></script>
+
 <script>
-  const keywordGlosses = {
-    virgil: {
-      term: "Virgil",
-      definition: "Virgil (Publius Vergilius Maro; 70 BC\u201319 BC) was an ancient Roman poet of the Augustan period best known for composing the Eclogues, the Georgics, and Rome's national epic, the Aeneid."
-    }
+  const regions = {
+    gate: {
+      title: "Gate of Hell (Dark Wood & Vestibule)",
+      cantos: [
+        { id: "c1", label: "Canto I", subtitle: "The Dark Wood & Meeting Virgil" },
+        { id: "c2", label: "Canto II", subtitle: "Dante's Doubts & Beatrice's Intercession" },
+        { id: "c3", label: "Canto III", subtitle: "The Gate of Hell & The Opportunists" }
+      ]
+    },
+    limbo: {
+      title: "Circle 1: Limbo",
+      cantos: [
+        { id: "c4", label: "Canto IV", subtitle: "Virtuous Pagans & The Noble Castle" }
+      ]
+    },
+    lust: {
+      title: "Circle 2: Lust",
+      cantos: [
+        { id: "c5", label: "Canto V", subtitle: "Minos & Paolo and Francesca" }
+      ]
+    },
+    gluttony: { title: "Circle 3: Gluttony", cantos: [{ id: "c6", label: "Canto VI", subtitle: "Cerberus & Ciacco" }] },
+    greed: { title: "Circle 4: Greed", cantos: [{ id: "c7", label: "Canto VII", subtitle: "Plutus & The Hoarders" }] },
+    anger: { title: "Circle 5: Anger", cantos: [{ id: "c8", label: "Canto VIII", subtitle: "The River Styx & Phlegyas" }] },
+    heresy: { title: "Circle 6: Heresy", cantos: [{ id: "c10", label: "Canto X", subtitle: "Flaming Tombs & Farinata" }] },
+    violence: { title: "Circle 7: Violence", cantos: [{ id: "c12", label: "Canto XII", subtitle: "The Minotaur & River of Blood" }] },
+    fraud: { title: "Circle 8: Fraud", cantos: [{ id: "c18", label: "Canto XVIII", subtitle: "Malebolge (Evil Ditches)" }] },
+    treachery: { title: "Circle 9: Treachery", cantos: [{ id: "c34", label: "Canto XXXIV", subtitle: "Cocytus & Lucifer" }] }
   };
 
-  function createGlossElement(key) {
-    const entry = keywordGlosses[key];
+  function createGlossElement(key, entry) {
+    const uid = key + "-" + Math.random().toString(36).slice(2, 7);
     const wrapper = document.createElement("span");
     wrapper.className = "gloss-wrapper";
-    wrapper.id = "gloss-" + key;
+    wrapper.id = "gloss-" + uid;
 
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "gloss-term";
     btn.setAttribute("aria-expanded", "false");
-    btn.setAttribute("aria-controls", "popover-" + key);
+    btn.setAttribute("aria-controls", "popover-" + uid);
     btn.textContent = entry.term;
-    btn.addEventListener("click", (event) => toggleGlossPin(event, key));
+    btn.addEventListener("click", (event) => toggleGlossPin(event, uid));
 
     const popover = document.createElement("span");
     popover.className = "gloss-popover";
-    popover.id = "popover-" + key;
+    popover.id = "popover-" + uid;
     popover.setAttribute("role", "dialog");
     popover.setAttribute("aria-label", entry.term + " definition");
 
@@ -540,99 +567,49 @@
     return wrapper;
   }
 
-  function appendFormattedLines(targetEl, text) {
+  function appendLineWithGlossary(targetEl, lineText, cantoId, stanzaIndex) {
+    if (typeof KEYWORD_GLOSSES === "undefined") {
+      targetEl.appendChild(document.createTextNode(lineText));
+      return;
+    }
+
+    const matchingKeys = Object.keys(KEYWORD_GLOSSES).filter(key => {
+      const item = KEYWORD_GLOSSES[key];
+      const matchCanto = !item.canto || item.canto === cantoId;
+      const matchStanza = item.stanzaIndex === undefined || item.stanzaIndex === stanzaIndex;
+      return matchCanto && matchStanza && lineText.includes(item.term);
+    });
+
+    if (matchingKeys.length === 0) {
+      targetEl.appendChild(document.createTextNode(lineText));
+      return;
+    }
+
+    // Highlight first matching glossary term on this line
+    const key = matchingKeys[0];
+    const entry = KEYWORD_GLOSSES[key];
+    const idx = lineText.indexOf(entry.term);
+    const before = lineText.slice(0, idx);
+    const after = lineText.slice(idx + entry.term.length);
+
+    if (before) targetEl.appendChild(document.createTextNode(before));
+    targetEl.appendChild(createGlossElement(key, entry));
+    if (after) appendLineWithGlossary(targetEl, after, cantoId, stanzaIndex);
+  }
+
+  function appendFormattedStanza(targetEl, text, cantoId, stanzaIndex) {
     const lines = text.split("\n");
     lines.forEach((line, i) => {
-      targetEl.appendChild(document.createTextNode(line));
+      appendLineWithGlossary(targetEl, line, cantoId, stanzaIndex);
       if (i < lines.length - 1) {
         targetEl.appendChild(document.createElement("br"));
       }
     });
   }
 
-  // Canto I Full Text Data (Separated into Tercets / Stanzas)
-  const canto1Stanzas = [
-    "When I had journeyed half of our life\u2019s way,\nI found myself within a shadowed forest,\nfor I had lost the path that does not stray.",
-    "Ah, it is hard to speak of what it was,\nthat savage forest, dense and difficult,\nwhich even in recall renews my fear:",
-    "so bitter \u2014 death is hardly more severe!\nBut to retell the good discovered there,\nI\u2019ll also tell the other things I saw.",
-    "I cannot clearly say how I had entered\nthe wood; I was so full of sleep just at\nthe point where I abandoned the true path.",
-    "But when I\u2019d reached the bottom of a hill \u2014\nit rose along the boundary of the valley\nthat had harassed my heart with so much fear \u2014",
-    "I looked on high and saw its shoulders clothed\nalready by the rays of that same planet\nwhich serves to lead men straight along all roads.",
-    "At this my fear was somewhat quieted;\nfor through the night of sorrow I had spent,\nthe lake within my heart felt terror present.",
-    "And just as he who, with exhausted breath,\nhaving escaped from sea to shore, turns back\nto watch the dangerous waters he has quit,",
-    "so did my spirit, still a fugitive,\nturn back to look intently at the pass\nthat never has let any man survive.",
-    "I let my tired body rest awhile.\nMoving again, I tried the lonely slope \u2014\nmy firm foot always was the one below.",
-    "And almost where the hillside starts to rise \u2014\nlook there! \u2014 a leopard, very quick and lithe,\na leopard covered with a spotted hide.",
-    "He did not disappear from sight, but stayed;\nindeed, he so impeded my ascent\nthat I had often to turn back again.",
-    "The time was the beginning of the morning;\nthe sun was rising now in fellowship\nwith the same stars that had escorted it",
-    "when Divine Love first moved those things of beauty;\nso that the hour and the gentle season\ngave me good cause for hopefulness on seeing",
-    "that beast before me with his speckled skin;\nbut hope was hardly able to prevent\nthe fear I felt when I beheld a lion.",
-    "His head held high and ravenous with hunger \u2014\neven the air around him seemed to shudder \u2014\nthis lion seemed to make his way against me.",
-    "And then a she-wolf showed herself; she seemed\nto carry every craving in her leanness;\nshe had already brought despair to many.",
-    "The very sight of her so weighted me\nwith fearfulness that I abandoned hope\nof ever climbing up that mountain slope.",
-    "Even as he who glories while he gains\nwill, when the time has come to tally loss,\nlament with every thought and turn despondent,",
-    "so was I when I faced that restless beast\nwhich, even as she stalked me, step by step\nhad thrust me back to where the sun is speechless.",
-    "While I retreated down to lower ground,\nbefore my eyes there suddenly appeared\none who seemed faint because of the long silence.",
-    "When I saw him in that vast wilderness,\n\u201cHave pity on me,\u201d were the words I cried,\n\u201cwhatever you may be \u2014 a shade, a man.\u201d",
-    "He answered me: \u201cNot man; I once was man.\nBoth of my parents came from Lombardy,\nand both claimed Mantua as native city.",
-    "And I was born, though late, sub Julio,\nand lived in Rome under the good Augustus \u2014\nthe season of the false and lying gods.",
-    "I was a poet, and I sang the righteous\nson of Anchises who had come from Troy\nwhen flames destroyed the pride of Ilium.",
-    "But why do you return to wretchedness?\nWhy not climb up the mountain of delight,\nthe origin and cause of every joy?\u201d",
-    [
-      "\u201cAnd are you then that ",
-      { gloss: "virgil" },
-      ", you the fountain\nthat freely pours so rich a stream of speech?\u201d\nI answered him with shame upon my brow."
-    ],
-    "\u201cO light and honor of all other poets,\nmay my long study and the intense love\nthat made me search your volume serve me now.",
-    "You are my master and my author, you \u2014\nthe only one from whom my writing drew\nthe noble style for which I have been honored.",
-    "You see the beast that made me turn aside;\nhelp me, o famous sage, to stand against her,\nfor she has made my blood and pulses shudder,\u201d",
-    "\u201cIt is another path that you must take,\u201d\nhe answered when he saw my tearfulness,\n\u201cif you would leave this savage wilderness;",
-    "the beast that is the cause of your outcry\nallows no man to pass along her track,\nbut blocks him even to the point of death;",
-    "her nature is so squalid, so malicious\nthat she can never sate her greedy will;\nwhen she has fed, she\u2019s hungrier than ever.",
-    "She mates with many living souls and shall\nyet mate with many more, until the Greyhound\narrives, inflicting painful death on her.",
-    "That Hound will never feed on land or pewter,\nbut find his fare in wisdom, love, and virtue;\nhis place of birth shall be between two felts.",
-    "He will restore low-lying Italy for which\nthe maid Camilla died of wounds,\nand Nisus, Turnus, and Euryalus.",
-    "And he will hunt that beast through every city\nuntil he thrusts her back again to Hell,\nfor which she was first sent above by envy.",
-    "Therefore, I think and judge it best for you\nto follow me, and I shall guide you, taking\nyou from this place through an eternal place,",
-    "where you shall hear the howls of desperation\nand see the ancient spirits in their pain,\nas each of them laments his second death;",
-    "and you shall see those souls who are content\nwithin the fire, for they hope to reach \u2014\nwhenever that may be \u2014 the blessed people.",
-    "If you would then ascend as high as these,\na soul more worthy than I am will guide you;\nI\u2019ll leave you in her care when I depart,",
-    "because that Emperor who reigns above,\nsince I have been rebellious to His law,\nwill not allow me entry to His city.",
-    "He governs everywhere, but rules from there;\nthere is His city, His high capital:\no happy those He chooses to be there!\u201d",
-    "And I replied: \u201cO poet \u2014 by that God\nwhom you had never come to know \u2014 I beg you,\nthat I may flee this evil and worse evils,",
-    "to lead me to the place of which you spoke,\nthat I may see the gateway of Saint Peter\nand those whom you describe as sorrowful.\u201d",
-    "Then he set out, and I moved on behind him."
-  ];
-
-  // Region Data Structure
-  const regions = {
-    gate: {
-      title: "Gate of Hell (Dark Wood & Vestibule)",
-      cantos: [
-        { id: "c1", label: "Canto I", subtitle: "The Dark Wood & Meeting Virgil", stanzas: canto1Stanzas },
-        { id: "c2", label: "Canto II", subtitle: "Dante's Doubts & Beatrice's Intercession", stanzas: null },
-        { id: "c3", label: "Canto III", subtitle: "The Gate of Hell & The Opportunists", stanzas: null }
-      ]
-    },
-    limbo: {
-      title: "Circle 1: Limbo",
-      cantos: [
-        { id: "c4", label: "Canto IV", subtitle: "Virtuous Pagans & The Noble Castle", stanzas: null }
-      ]
-    },
-    lust: { title: "Circle 2: Lust", cantos: [{ id: "c5", label: "Canto V", subtitle: "Paolo and Francesca", stanzas: null }] },
-    gluttony: { title: "Circle 3: Gluttony", cantos: [{ id: "c6", label: "Canto VI", subtitle: "Cerberus & Ciacco", stanzas: null }] },
-    greed: { title: "Circle 4: Greed", cantos: [{ id: "c7", label: "Canto VII", subtitle: "Plutus & The Hoarders", stanzas: null }] },
-    anger: { title: "Circle 5: Anger", cantos: [{ id: "c8", label: "Canto VIII", subtitle: "The River Styx & Phlegyas", stanzas: null }] },
-    heresy: { title: "Circle 6: Heresy", cantos: [{ id: "c10", label: "Canto X", subtitle: "Flaming Tombs & Farinata", stanzas: null }] },
-    violence: { title: "Circle 7: Violence", cantos: [{ id: "c12", label: "Canto XII", subtitle: "The Minotaur & River of Blood", stanzas: null }] },
-    fraud: { title: "Circle 8: Fraud", cantos: [{ id: "c18", label: "Canto XVIII", subtitle: "Malebolge (Evil Ditches)", stanzas: null }] },
-    treachery: { title: "Circle 9: Treachery", cantos: [{ id: "c34", label: "Canto XXXIV", subtitle: "Cocytus & Lucifer", stanzas: null }] }
-  };
-
-  function toggleGlossPin(event, key) {
+  function toggleGlossPin(event, uid) {
     event.stopPropagation();
-    const wrapper = document.getElementById("gloss-" + key);
+    const wrapper = document.getElementById("gloss-" + uid);
     if (!wrapper) return;
 
     const isPinned = wrapper.classList.contains("pinned");
@@ -714,8 +691,10 @@
     container.appendChild(titleEl);
     container.appendChild(subtitleEl);
 
-    if (canto.stanzas) {
-      canto.stanzas.forEach((entry, index) => {
+    const stanzas = (typeof CANTO_TEXTS !== "undefined") ? CANTO_TEXTS[canto.id] : null;
+
+    if (stanzas && stanzas.length > 0) {
+      stanzas.forEach((text, index) => {
         const stanzaDiv = document.createElement('div');
         stanzaDiv.className = 'stanza';
 
@@ -724,18 +703,7 @@
         numSpan.textContent = String(index + 1);
 
         const pEl = document.createElement('p');
-
-        if (Array.isArray(entry)) {
-          entry.forEach(part => {
-            if (typeof part === 'string') {
-              appendFormattedLines(pEl, part);
-            } else if (part && part.gloss) {
-              pEl.appendChild(createGlossElement(part.gloss));
-            }
-          });
-        } else {
-          appendFormattedLines(pEl, entry);
-        }
+        appendFormattedStanza(pEl, text, canto.id, index);
 
         stanzaDiv.appendChild(numSpan);
         stanzaDiv.appendChild(pEl);
@@ -756,9 +724,9 @@
       p2.style.fontSize = '1rem';
       p2.appendChild(document.createTextNode('Select '));
       const strong2 = document.createElement('strong');
-      strong2.textContent = 'Gate of Hell -> Canto I';
+      strong2.textContent = 'Gate of Hell, 1. Limbo, or 2. Lust';
       p2.appendChild(strong2);
-      p2.appendChild(document.createTextNode(' to read the full sample text.'));
+      p2.appendChild(document.createTextNode(' to read Cantos I–V.'));
 
       box.appendChild(p1);
       box.appendChild(p2);
