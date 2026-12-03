@@ -88,7 +88,7 @@
     }
 
     .app-container.split-active .inferno-composition {
-      max-width: 560px;
+      max-width: 100%;
     }
 
     .composition-stage {
@@ -96,10 +96,6 @@
       width: 100%;
       transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
       transform-origin: center center;
-    }
-
-    .app-container.split-active .composition-stage {
-      transform: scale(1.42);
     }
 
     .full-backdrop {
@@ -462,37 +458,37 @@
               <path d="M 275,179 L 725,179 L 719,207 L 701,228 L 299,228 L 281,207 Z" />
             </clipPath>
 
-            <!-- 3. Gluttony (Dịch xuống 4px để ôm trọn thanh dầm dưới) -->
+            <!-- 3. Gluttony -->
             <clipPath id="clip-gluttony">
               <path d="M 297,230 L 703,230 L 697,258 L 679,279 L 321,279 L 303,258 Z" />
             </clipPath>
 
-            <!-- 4. Greed (Dịch xuống 6px & mở rộng ngang ôm sát viền ngoài) -->
+            <!-- 4. Greed -->
             <clipPath id="clip-greed">
               <path d="M 319,281 L 681,281 L 675,309 L 657,330 L 343,330 L 325,309 Z" />
             </clipPath>
 
-            <!-- 5. Anger (Dịch xuống 8px) -->
+            <!-- 5. Anger -->
             <clipPath id="clip-anger">
               <path d="M 341,332 L 659,332 L 653,360 L 635,381 L 365,381 L 347,360 Z" />
             </clipPath>
 
-            <!-- 6. Heresy (Dịch xuống 10px & mở rộng 2 góc ngoài) -->
+            <!-- 6. Heresy -->
             <clipPath id="clip-heresy">
               <path d="M 363,383 L 637,383 L 631,411 L 613,432 L 387,432 L 369,411 Z" />
             </clipPath>
 
-            <!-- 7. Violence (Dịch xuống 12px) -->
+            <!-- 7. Violence -->
             <clipPath id="clip-violence">
               <path d="M 385,434 L 615,434 L 609,462 L 591,483 L 409,483 L 391,462 Z" />
             </clipPath>
 
-            <!-- 8. Fraud (Dịch xuống 14px) -->
+            <!-- 8. Fraud -->
             <clipPath id="clip-fraud">
               <path d="M 407,485 L 593,485 L 587,513 L 569,534 L 431,534 L 413,513 Z" />
             </clipPath>
 
-            <!-- 9. Treachery (Satan): Dịch xuống bắt đầu đúng thanh dầm dưới Fraud (y=536) và ôm hết đáy nhọn (y=654) -->
+            <!-- 9. Treachery (Satan) -->
             <clipPath id="clip-treachery">
               <path d="M 429,536 L 571,536 L 571,616 L 500,654 L 429,616 Z" />
             </clipPath>
