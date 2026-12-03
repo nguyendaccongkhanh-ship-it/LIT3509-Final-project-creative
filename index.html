@@ -77,7 +77,6 @@
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
     }
 
-    /* Khung tranh giữ đúng tỷ lệ gốc 100% ở mọi trạng thái */
     .inferno-composition {
       position: relative;
       width: 100%;
@@ -112,86 +111,54 @@
       transition: filter 0.25s ease;
     }
 
-    /* Làm dịu tối nền xung quanh khi rê chuột vào hoặc đã chọn 1 tầng */
+    /* Làm tối nhẹ bức tranh tổng thể khi rê chuột hoặc đã chọn 1 tầng */
     .inferno-composition.has-hover .full-backdrop,
     .inferno-composition.has-active .full-backdrop {
-      filter: brightness(0.45) saturate(0.72);
+      filter: brightness(0.42) saturate(0.7);
     }
 
-    /* Lớp phủ tương tác khớp 1-1 tuyệt đối lên toàn bộ bức tranh */
-    .tier-overlay-layer {
-      position: absolute;
-      inset: 0;
-    }
-
-    .tier-btn {
+    /* Lớp SVG phủ 1-1 lên bức tranh để bo theo đường cong & họa tiết */
+    .svg-overlay {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      border: none;
-      background: transparent;
-      padding: 0;
-      cursor: pointer;
-      transition: filter 0.22s ease, opacity 0.22s ease;
-    }
-
-    .tier-btn img {
       display: block;
-      width: 100%;
-      height: 100%;
       pointer-events: none;
-      user-select: none;
-      opacity: 0;
-      transition: opacity 0.18s ease, filter 0.22s ease;
     }
 
-    /* Khi di chuột hoặc đang chọn tầng -> hiện vùng cắt sắc nét từ chính ảnh gốc */
-    .tier-btn:hover img,
-    .tier-btn:focus-visible img,
-    .tier-btn.active img {
-      opacity: 1;
-      filter: brightness(1.22) contrast(1.08);
-    }
-
-    .tier-btn:hover,
-    .tier-btn:focus-visible,
-    .tier-btn.active {
-      filter: drop-shadow(0 0 14px rgba(235, 198, 115, 0.9));
+    .tier-group {
+      cursor: pointer;
+      pointer-events: all;
       outline: none;
-      z-index: 5;
     }
 
-    /* Tọa độ hình thang đo trực tiếp theo thanh dầm ngang & cột chéo trong tranh gốc */
-    .b-gate {
-      clip-path: polygon(25.0% 2.5%, 75.0% 2.5%, 75.0% 18.8%, 25.0% 18.8%);
+    .tier-highlight-img {
+      opacity: 0;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+      pointer-events: none;
     }
-    .b-limbo {
-      clip-path: polygon(25.0% 19.0%, 75.0% 19.0%, 72.6% 26.5%, 27.4% 26.5%);
+
+    .tier-outline {
+      fill: transparent;
+      stroke: transparent;
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+      transition: stroke 0.22s ease, filter 0.22s ease;
     }
-    .b-lust {
-      clip-path: polygon(27.4% 26.7%, 72.6% 26.7%, 70.1% 33.8%, 29.9% 33.8%);
+
+    .tier-group:hover .tier-highlight-img,
+    .tier-group:focus-visible .tier-highlight-img,
+    .tier-group.active .tier-highlight-img {
+      opacity: 1;
+      filter: brightness(1.24) contrast(1.08);
     }
-    .b-gluttony {
-      clip-path: polygon(29.9% 34.0%, 70.1% 34.0%, 67.6% 41.1%, 32.4% 41.1%);
-    }
-    .b-greed {
-      clip-path: polygon(32.4% 41.3%, 67.6% 41.3%, 65.1% 48.4%, 34.9% 48.4%);
-    }
-    .b-anger {
-      clip-path: polygon(34.9% 48.6%, 65.1% 48.6%, 62.6% 55.7%, 37.4% 55.7%);
-    }
-    .b-heresy {
-      clip-path: polygon(37.4% 55.9%, 62.6% 55.9%, 60.1% 63.0%, 39.9% 63.0%);
-    }
-    .b-violence {
-      clip-path: polygon(39.9% 63.2%, 60.1% 63.2%, 57.6% 70.3%, 42.4% 70.3%);
-    }
-    .b-fraud {
-      clip-path: polygon(42.4% 70.5%, 57.6% 70.5%, 55.2% 77.6%, 44.8% 77.6%);
-    }
-    .b-treachery {
-      clip-path: polygon(44.8% 77.8%, 55.2% 77.8%, 55.2% 95.2%, 44.8% 95.2%);
+
+    .tier-group:hover .tier-outline,
+    .tier-group:focus-visible .tier-outline,
+    .tier-group.active .tier-outline {
+      stroke: rgba(235, 198, 115, 0.9);
+      filter: drop-shadow(0 0 8px rgba(235, 198, 115, 0.85));
     }
 
     .map-hint {
@@ -481,48 +448,120 @@
         <!-- Bức tranh gốc liền mạch làm nền -->
         <img src="inferno-clean-full.png" alt="Dante's Inferno Map" class="full-backdrop" />
 
-        <!-- 10 vùng tương tác cắt bằng clip-path ôm sát từng tầng trên chính bức tranh gốc -->
-        <div class="tier-overlay-layer" id="funnelSlices">
-          <button class="tier-btn b-gate" id="btn-gate" type="button" onclick="openRegion('gate')" aria-label="Gate of Hell">
-            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-          </button>
+        <!-- Hệ thống SVG bo sát đường cong cổng vòm, trụ bậc thang & đáy nhọn từng tầng -->
+        <svg class="svg-overlay" id="funnelSlices" viewBox="0 0 1000 667" preserveAspectRatio="none">
+          <defs>
+            <!-- Gate of Hell: Bo theo đỉnh vòm nhọn trung tâm & 2 vòm phụ hai bên -->
+            <clipPath id="clip-gate">
+              <path d="M 248,125 L 248,82 Q 315,35 390,65 Q 500,8 610,65 Q 685,35 752,82 L 752,125 Z" />
+            </clipPath>
 
-          <button class="tier-btn b-limbo" id="btn-limbo" type="button" onclick="openRegion('limbo')" aria-label="1. Limbo">
-            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-          </button>
+            <!-- 1. Limbo: Bo theo khung ngang có 2 đầu trụ cột chạm khắc -->
+            <clipPath id="clip-limbo">
+              <path d="M 248,127 L 752,127 L 746,154 L 728,176 L 272,176 L 254,154 Z" />
+            </clipPath>
 
-          <button class="tier-btn b-lust" id="btn-lust" type="button" onclick="openRegion('lust')" aria-label="2. Lust">
-            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-          </button>
+            <!-- 2. Lust: Bo theo bậc trụ nghiêng 2 bên -->
+            <clipPath id="clip-lust">
+              <path d="M 272,178 L 728,178 L 722,204 L 703,225 L 297,225 L 278,204 Z" />
+            </clipPath>
 
-          <button class="tier-btn b-gluttony" id="btn-gluttony" type="button" onclick="openRegion('gluttony')" aria-label="3. Gluttony">
-            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-          </button>
+            <!-- 3. Gluttony -->
+            <clipPath id="clip-gluttony">
+              <path d="M 297,227 L 703,227 L 697,253 L 678,274 L 322,274 L 303,253 Z" />
+            </clipPath>
 
-          <button class="tier-btn b-greed" id="btn-greed" type="button" onclick="openRegion('greed')" aria-label="4. Greed">
-            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-          </button>
+            <!-- 4. Greed -->
+            <clipPath id="clip-greed">
+              <path d="M 322,276 L 678,276 L 672,302 L 653,323 L 347,323 L 328,302 Z" />
+            </clipPath>
 
-          <button class="tier-btn b-anger" id="btn-anger" type="button" onclick="openRegion('anger')" aria-label="5. Anger">
-            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-          </button>
+            <!-- 5. Anger -->
+            <clipPath id="clip-anger">
+              <path d="M 347,325 L 653,325 L 647,351 L 628,372 L 372,372 L 353,351 Z" />
+            </clipPath>
 
-          <button class="tier-btn b-heresy" id="btn-heresy" type="button" onclick="openRegion('heresy')" aria-label="6. Heresy">
-            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-          </button>
+            <!-- 6. Heresy -->
+            <clipPath id="clip-heresy">
+              <path d="M 372,374 L 628,374 L 622,400 L 603,421 L 397,421 L 378,400 Z" />
+            </clipPath>
 
-          <button class="tier-btn b-violence" id="btn-violence" type="button" onclick="openRegion('violence')" aria-label="7. Violence">
-            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-          </button>
+            <!-- 7. Violence -->
+            <clipPath id="clip-violence">
+              <path d="M 397,423 L 603,423 L 597,449 L 578,470 L 422,470 L 403,449 Z" />
+            </clipPath>
 
-          <button class="tier-btn b-fraud" id="btn-fraud" type="button" onclick="openRegion('fraud')" aria-label="8. Fraud">
-            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-          </button>
+            <!-- 8. Fraud -->
+            <clipPath id="clip-fraud">
+              <path d="M 422,472 L 578,472 L 572,498 L 554,518 L 446,518 L 428,498 Z" />
+            </clipPath>
 
-          <button class="tier-btn b-treachery" id="btn-treachery" type="button" onclick="openRegion('treachery')" aria-label="9. Treachery (Satan)">
-            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-          </button>
-        </div>
+            <!-- 9. Treachery (Satan): Bo theo khung đáy phễu nhọn xuống dưới -->
+            <clipPath id="clip-treachery">
+              <path d="M 446,520 L 554,520 L 554,598 L 500,636 L 446,598 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- Gate of Hell -->
+          <g class="tier-group" id="btn-gate" role="button" tabindex="0" aria-label="Gate of Hell" onclick="openRegion('gate')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('gate')">
+            <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-gate)" class="tier-highlight-img" />
+            <path d="M 248,125 L 248,82 Q 315,35 390,65 Q 500,8 610,65 Q 685,35 752,82 L 752,125 Z" class="tier-outline" />
+          </g>
+
+          <!-- 1. Limbo -->
+          <g class="tier-group" id="btn-limbo" role="button" tabindex="0" aria-label="1. Limbo" onclick="openRegion('limbo')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('limbo')">
+            <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-limbo)" class="tier-highlight-img" />
+            <path d="M 248,127 L 752,127 L 746,154 L 728,176 L 272,176 L 254,154 Z" class="tier-outline" />
+          </g>
+
+          <!-- 2. Lust -->
+          <g class="tier-group" id="btn-lust" role="button" tabindex="0" aria-label="2. Lust" onclick="openRegion('lust')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('lust')">
+            <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-lust)" class="tier-highlight-img" />
+            <path d="M 272,178 L 728,178 L 722,204 L 703,225 L 297,225 L 278,204 Z" class="tier-outline" />
+          </g>
+
+          <!-- 3. Gluttony -->
+          <g class="tier-group" id="btn-gluttony" role="button" tabindex="0" aria-label="3. Gluttony" onclick="openRegion('gluttony')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('gluttony')">
+            <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-gluttony)" class="tier-highlight-img" />
+            <path d="M 297,227 L 703,227 L 697,253 L 678,274 L 322,274 L 303,253 Z" class="tier-outline" />
+          </g>
+
+          <!-- 4. Greed -->
+          <g class="tier-group" id="btn-greed" role="button" tabindex="0" aria-label="4. Greed" onclick="openRegion('greed')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('greed')">
+            <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-greed)" class="tier-highlight-img" />
+            <path d="M 322,276 L 678,276 L 672,302 L 653,323 L 347,323 L 328,302 Z" class="tier-outline" />
+          </g>
+
+          <!-- 5. Anger -->
+          <g class="tier-group" id="btn-anger" role="button" tabindex="0" aria-label="5. Anger" onclick="openRegion('anger')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('anger')">
+            <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-anger)" class="tier-highlight-img" />
+            <path d="M 347,325 L 653,325 L 647,351 L 628,372 L 372,372 L 353,351 Z" class="tier-outline" />
+          </g>
+
+          <!-- 6. Heresy -->
+          <g class="tier-group" id="btn-heresy" role="button" tabindex="0" aria-label="6. Heresy" onclick="openRegion('heresy')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('heresy')">
+            <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-heresy)" class="tier-highlight-img" />
+            <path d="M 372,374 L 628,374 L 622,400 L 603,421 L 397,421 L 378,400 Z" class="tier-outline" />
+          </g>
+
+          <!-- 7. Violence -->
+          <g class="tier-group" id="btn-violence" role="button" tabindex="0" aria-label="7. Violence" onclick="openRegion('violence')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('violence')">
+            <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-violence)" class="tier-highlight-img" />
+            <path d="M 397,423 L 603,423 L 597,449 L 578,470 L 422,470 L 403,449 Z" class="tier-outline" />
+          </g>
+
+          <!-- 8. Fraud -->
+          <g class="tier-group" id="btn-fraud" role="button" tabindex="0" aria-label="8. Fraud" onclick="openRegion('fraud')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('fraud')">
+            <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-fraud)" class="tier-highlight-img" />
+            <path d="M 422,472 L 578,472 L 572,498 L 554,518 L 446,518 L 428,498 Z" class="tier-outline" />
+          </g>
+
+          <!-- 9. Treachery -->
+          <g class="tier-group" id="btn-treachery" role="button" tabindex="0" aria-label="9. Treachery (Satan)" onclick="openRegion('treachery')" onkeydown="if(event.key==='Enter'||event.key===' ')openRegion('treachery')">
+            <image href="inferno-clean-full.png" width="1000" height="667" preserveAspectRatio="none" clip-path="url(#clip-treachery)" class="tier-highlight-img" />
+            <path d="M 446,520 L 554,520 L 554,598 L 500,636 L 446,598 Z" class="tier-outline" />
+          </g>
+        </svg>
       </div>
     </div>
 
@@ -694,7 +733,7 @@
     app.classList.add('split-active');
     if (composition) composition.classList.add('has-active');
 
-    document.querySelectorAll('.tier-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tier-group').forEach(btn => btn.classList.remove('active'));
     const activeBtn = document.getElementById('btn-' + regionKey);
     if (activeBtn) activeBtn.classList.add('active');
 
@@ -798,7 +837,7 @@
     clearPinnedGlosses();
     app.classList.remove('split-active');
     if (composition) composition.classList.remove('has-active');
-    document.querySelectorAll('.tier-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tier-group').forEach(btn => btn.classList.remove('active'));
 
     readerPanel.scrollTop = 0;
     if (mapPanel) mapPanel.scrollTop = 0;
@@ -811,7 +850,7 @@
     const composition = document.getElementById('infernoComposition');
     const container = document.getElementById('funnelSlices');
     if (!composition || !container) return;
-    const buttons = container.querySelectorAll('.tier-btn');
+    const buttons = container.querySelectorAll('.tier-group');
     buttons.forEach(btn => {
       btn.addEventListener('mouseenter', () => composition.classList.add('has-hover'));
       btn.addEventListener('mouseleave', () => composition.classList.remove('has-hover'));
