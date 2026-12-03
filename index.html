@@ -317,15 +317,14 @@
       background-color: rgba(158, 42, 43, 0.04);
     }
 
-    .stanza-num {
+    .line-num {
       position: absolute;
-      left: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.75rem;
+      right: 0.25rem;
+      top: 0.55rem;
+      font-family: 'Crimson Text', serif;
+      font-size: 0.95rem;
       font-weight: 600;
-      color: #998f80;
+      color: #7c7265;
       user-select: none;
     }
 
@@ -694,18 +693,25 @@
     const stanzas = (typeof CANTO_TEXTS !== "undefined") ? CANTO_TEXTS[canto.id] : null;
 
     if (stanzas && stanzas.length > 0) {
+      let lineCounter = 1;
       stanzas.forEach((text, index) => {
         const stanzaDiv = document.createElement('div');
         stanzaDiv.className = 'stanza';
 
-        const numSpan = document.createElement('span');
-        numSpan.className = 'stanza-num';
-        numSpan.textContent = String(index + 1);
+        const linesInStanza = text.split("\n");
+        const firstLineNumber = lineCounter;
+        lineCounter += linesInStanza.length;
+
+        if (firstLineNumber >= 4 && (firstLineNumber - 4) % 3 === 0) {
+          const numSpan = document.createElement('span');
+          numSpan.className = 'line-num';
+          numSpan.textContent = String(firstLineNumber);
+          stanzaDiv.appendChild(numSpan);
+        }
 
         const pEl = document.createElement('p');
         appendFormattedStanza(pEl, text, canto.id, index);
 
-        stanzaDiv.appendChild(numSpan);
         stanzaDiv.appendChild(pEl);
         container.appendChild(stanzaDiv);
       });
