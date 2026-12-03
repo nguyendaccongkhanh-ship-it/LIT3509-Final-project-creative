@@ -7,11 +7,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-color: #f4f1ea;
-      --text-dark: #1f242d;
-      --accent-red: #9e2a2b;
-      --gloss-blue: #1d6fa5;
-      --paper-bg: #fffdf9;
+      --bg-color: #0d0b0e;
+      --text-dark: #f3ece0;
+      --accent-red: #b83227;
+      --gloss-blue: #64b5f6;
+      --paper-bg: #151216;
+      --gold-trim: #c9a24d;
     }
 
     * {
@@ -49,14 +50,20 @@
       transition: width 0.45s cubic-bezier(0.25, 1, 0.5, 1), padding 0.45s ease, background-color 0.45s ease;
     }
 
+    .map-panel {
+      background:
+        radial-gradient(circle at 50% 10%, rgba(184, 50, 39, 0.14), transparent 55%),
+        linear-gradient(180deg, #0d0b0e 0%, #141016 55%, #09080a 100%);
+    }
+
     .app-container.split-active .map-panel {
       width: 45%;
       position: sticky;
       top: 0;
       height: 100vh;
       min-height: 100vh;
-      border-right: 1px solid rgba(0, 0, 0, 0.12);
-      background-color: #ebe6dc;
+      border-right: 1px solid rgba(201, 162, 77, 0.28);
+      background: linear-gradient(180deg, #110e13 0%, #0b090c 100%);
       overflow-y: auto;
       justify-content: flex-start;
       padding-top: 2.25rem;
@@ -66,20 +73,28 @@
       font-family: 'Cinzel', serif;
       font-size: clamp(1.4rem, 2.5vw, 2.2rem);
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-align: center;
       margin-bottom: 1.5rem;
-      color: #161920;
+      color: #f3ece0;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
     }
 
     /* Interactive Funnel Visualization */
     .inferno-diagram {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
+    }
+
+    /* Dim non-focused tiers slightly when hovering over any interactive tier */
+    .inferno-diagram.has-hover .tier-btn:not(:hover):not(.active),
+    .inferno-diagram.has-hover .gate-btn:not(:hover):not(.active) {
+      opacity: 0.42;
+      filter: saturate(0.55) brightness(0.75);
     }
 
     /* Gate of Hell Header Section */
@@ -87,89 +102,175 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       position: relative;
+      width: 100%;
     }
 
     .gate-btn {
-      background: #2b2d42;
-      color: #fff;
+      background: linear-gradient(135deg, #24191c 0%, #151116 100%);
+      color: #f5ebd6;
       font-family: 'Cinzel', serif;
       font-weight: 700;
       font-size: 0.95rem;
-      letter-spacing: 0.08em;
-      padding: 9px 22px;
-      border: 2px solid #8d99ae;
+      letter-spacing: 0.09em;
+      padding: 10px 26px;
+      border: 1.5px solid rgba(201, 162, 77, 0.65);
       border-radius: 6px;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      transition: all 0.25s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.28s ease, filter 0.28s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .gate-btn:hover, .gate-btn.active {
-      background: var(--accent-red);
-      border-color: #ffccd5;
+      background: linear-gradient(135deg, #7c1f1b 0%, #3b1214 100%);
+      border-color: #e6c373;
+      opacity: 1;
+      filter: brightness(1.12);
       transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 6px 18px rgba(158, 42, 43, 0.35);
+      box-shadow: 0 0 22px rgba(184, 50, 39, 0.5);
     }
 
     .gate-inscription {
       font-family: 'Crimson Text', serif;
       font-style: italic;
-      font-size: 0.95rem;
-      color: #4a4e69;
+      font-size: 0.98rem;
+      color: #b7ad9c;
       margin-top: 6px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       user-select: none;
     }
 
-    /* 9 Concentric Funnel Tiers */
+    /* 9 Concentric Funnel Tiers framed like medieval illumination panels */
     .tier-btn {
-      border: none;
-      color: #ffffff;
+      border: 1px solid rgba(201, 162, 77, 0.35);
+      color: #fff8eb;
       font-family: 'Cinzel', serif;
       font-weight: 700;
-      font-size: clamp(0.8rem, 1.3vw, 1rem);
-      letter-spacing: 0.06em;
-      padding: 12px 16px;
+      font-size: clamp(0.82rem, 1.32vw, 1.02rem);
+      letter-spacing: 0.07em;
+      padding: 15px 18px;
       cursor: pointer;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.8);
+      transition: opacity 0.28s ease, transform 0.26s ease, filter 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
       clip-path: polygon(2% 0%, 98% 0%, 95% 100%, 5% 100%);
+      box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.72), 0 6px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Dark medieval vignette & sin-scene artwork layer per circle */
+    .tier-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(10, 8, 12, 0.78) 0%, rgba(10, 8, 12, 0.44) 50%, rgba(10, 8, 12, 0.78) 100%),
+        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.72));
+      z-index: 0;
+      transition: opacity 0.28s ease, background 0.28s ease;
+    }
+
+    .tier-btn > * {
+      position: relative;
+      z-index: 1;
     }
 
     .tier-btn:hover {
-      transform: scale(1.025);
-      filter: brightness(1.1);
-      z-index: 2;
+      opacity: 1;
+      transform: scale(1.03);
+      filter: brightness(1.18) contrast(1.06);
+      border-color: rgba(235, 198, 115, 0.9);
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(201, 162, 77, 0.28);
+      z-index: 4;
+    }
+
+    .tier-btn:hover::before {
+      background:
+        linear-gradient(90deg, rgba(10, 8, 12, 0.62) 0%, rgba(10, 8, 12, 0.24) 50%, rgba(10, 8, 12, 0.62) 100%);
     }
 
     .tier-btn.active {
-      outline: 3px solid #fff;
+      opacity: 1;
+      border: 1.5px solid #f0cf85;
       filter: brightness(1.15);
-      transform: scale(1.03);
-      z-index: 3;
+      transform: scale(1.025);
+      box-shadow: 0 0 20px rgba(201, 162, 77, 0.42);
+      z-index: 5;
     }
 
-    /* Tier Colors & Decreasing Widths */
-    .t-1 { width: 100%; background: linear-gradient(90deg, #5c8db8, #6ea0cb, #5c8db8); }
-    .t-2 { width: 93%;  background: linear-gradient(90deg, #6b3e75, #834e8f, #6b3e75); }
-    .t-3 { width: 86%;  background: linear-gradient(90deg, #d97a2b, #e88d3f, #d97a2b); }
-    .t-4 { width: 79%;  background: linear-gradient(90deg, #e0b422, #f0c432, #e0b422); color: #222; text-shadow: none; }
-    .t-5 { width: 72%;  background: linear-gradient(90deg, #c93b2b, #de4b3a, #c93b2b); }
-    .t-6 { width: 65%;  background: linear-gradient(90deg, #c44921, #d9592e, #c44921); }
-    .t-7 { width: 58%;  background: linear-gradient(90deg, #8c2323, #a62c2c, #8c2323); }
-    .t-8 { width: 51%;  background: linear-gradient(90deg, #592652, #703268, #592652); }
+    /* Tier Widths + Medieval Sin & Punishment Painting Backgrounds */
+    .t-1 {
+      width: 100%;
+      background-image:
+        radial-gradient(ellipse at 25% 50%, rgba(74, 111, 138, 0.55), transparent 65%),
+        radial-gradient(ellipse at 78% 45%, rgba(138, 114, 72, 0.45), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255, 235, 195, 0.04) 0px, rgba(255, 235, 195, 0.04) 2px, transparent 2px, transparent 10px),
+        linear-gradient(180deg, #1d242d 0%, #14181f 100%);
+    }
+    .t-2 {
+      width: 93%;
+      background-image:
+        radial-gradient(circle at 30% 50%, rgba(120, 58, 112, 0.6), transparent 65%),
+        radial-gradient(circle at 72% 40%, rgba(56, 78, 118, 0.5), transparent 60%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(215, 175, 225, 0.05) 0, rgba(215, 175, 225, 0.05) 3px, transparent 3px, transparent 14px),
+        linear-gradient(180deg, #241729 0%, #150e18 100%);
+    }
+    .t-3 {
+      width: 86%;
+      background-image:
+        radial-gradient(ellipse at 35% 60%, rgba(156, 88, 34, 0.62), transparent 65%),
+        radial-gradient(ellipse at 75% 35%, rgba(92, 62, 34, 0.55), transparent 60%),
+        linear-gradient(180deg, #2b1d12 0%, #18110b 100%);
+    }
+    .t-4 {
+      width: 79%;
+      background-image:
+        radial-gradient(circle at 28% 45%, rgba(184, 138, 36, 0.58), transparent 60%),
+        radial-gradient(circle at 74% 55%, rgba(140, 96, 24, 0.52), transparent 65%),
+        linear-gradient(180deg, #2c2210 0%, #171209 100%);
+    }
+    .t-5 {
+      width: 72%;
+      background-image:
+        radial-gradient(ellipse at 50% 50%, rgba(154, 42, 32, 0.65), transparent 68%),
+        linear-gradient(180deg, #2c1211 0%, #170909 100%);
+    }
+    .t-6 {
+      width: 65%;
+      background-image:
+        radial-gradient(circle at 32% 50%, rgba(196, 72, 26, 0.62), transparent 60%),
+        radial-gradient(circle at 72% 50%, rgba(145, 42, 18, 0.55), transparent 60%),
+        linear-gradient(180deg, #2d140c 0%, #170a06 100%);
+    }
+    .t-7 {
+      width: 58%;
+      background-image:
+        radial-gradient(ellipse at 25% 50%, rgba(138, 26, 26, 0.68), transparent 60%),
+        radial-gradient(ellipse at 78% 50%, rgba(46, 82, 48, 0.45), transparent 62%),
+        linear-gradient(180deg, #270d0e 0%, #140708 100%);
+    }
+    .t-8 {
+      width: 51%;
+      background-image:
+        radial-gradient(circle at 40% 45%, rgba(98, 42, 92, 0.62), transparent 62%),
+        radial-gradient(circle at 68% 60%, rgba(52, 36, 78, 0.55), transparent 65%),
+        linear-gradient(180deg, #1f1224 0%, #110914 100%);
+    }
     .t-9 {
       width: 44%;
-      background: linear-gradient(180deg, #2a628f, #183a59);
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(54, 118, 168, 0.58), transparent 65%),
+        radial-gradient(circle at 50% 80%, rgba(22, 58, 92, 0.72), transparent 70%),
+        linear-gradient(180deg, #132536 0%, #09121c 100%);
       padding: 18px 12px 26px;
       border-bottom-left-radius: 50% 35%;
       border-bottom-right-radius: 50% 35%;
@@ -284,21 +385,52 @@
       width: 100%;
     }
 
+    .reader-header {
+      background: rgba(21, 18, 22, 0.96);
+      border-bottom: 1px solid rgba(201, 162, 77, 0.25);
+    }
+
+    .close-btn {
+      background: #221c24;
+      border: 1px solid rgba(201, 162, 77, 0.4);
+      color: #e8decb;
+    }
+
+    .close-btn:hover {
+      background: #322835;
+      color: #fff;
+      border-color: #e6c373;
+    }
+
+    .canto-tab {
+      border: 1px solid rgba(201, 162, 77, 0.35);
+      background: #201a22;
+      color: #e6dcc8;
+    }
+
     .canto-title {
       font-family: 'Cinzel', serif;
       text-align: center;
       font-size: 1.75rem;
       margin-bottom: 0.4rem;
-      color: #1a1a1a;
+      color: #f4ece0;
     }
 
     .canto-subtitle {
       text-align: center;
       font-style: italic;
-      color: #666;
+      color: #b7ad9c;
       font-family: 'Crimson Text', serif;
       font-size: 1.1rem;
       margin-bottom: 2.5rem;
+    }
+
+    .stanza:hover {
+      background-color: rgba(201, 162, 77, 0.06);
+    }
+
+    .line-num {
+      color: #9e9280;
     }
 
     .stanza {
@@ -456,7 +588,7 @@
   <div class="map-panel" id="mapPanel">
     <h1 class="map-title">DANTE&rsquo;S INFERNO: 9 CIRCLES OF HELL</h1>
 
-    <div class="inferno-diagram">
+    <div class="inferno-diagram" id="infernoDiagram">
       <!-- Gate of Hell Button -->
       <div class="gate-section">
         <button class="gate-btn" id="btn-gate" type="button" onclick="openRegion('gate')">
@@ -755,6 +887,17 @@
     document.getElementById('cantoTabs').innerHTML = '';
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
+
+  (function initTierFocusDimming() {
+    const diagram = document.getElementById('infernoDiagram');
+    if (!diagram) return;
+    const targets = diagram.querySelectorAll('.tier-btn, .gate-btn');
+    targets.forEach(el => {
+      el.addEventListener('mouseenter', () => diagram.classList.add('has-hover'));
+      el.addEventListener('mouseleave', () => diagram.classList.remove('has-hover'));
+    });
+  })();
+
 </script>
 
 </body>
