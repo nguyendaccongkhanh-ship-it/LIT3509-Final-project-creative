@@ -77,58 +77,59 @@
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
     }
 
-    /* Broken-down Widescreen Composition:
-       Left Fresco Wing + Central Interactive Painted Tier Slices + Right Fresco Wing */
+    /* Bức tranh nguyên bản liền khối, không khe hở, không khoảng đen */
     .inferno-composition {
+      position: relative;
       width: 100%;
       max-width: 1220px;
-      display: grid;
-      grid-template-columns: 1fr minmax(320px, 600px) 1fr;
-      align-items: stretch;
       border-radius: 10px;
       overflow: hidden;
       background: #08070a;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(201, 162, 77, 0.32);
     }
 
-    .app-container.split-active .inferno-composition {
-      grid-template-columns: 1fr;
-      max-width: 560px;
+    .full-backdrop {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.25s ease;
     }
 
-    .fresco-wing {
-      position: relative;
-      overflow: hidden;
-      background-size: cover;
-      background-repeat: no-repeat;
+    /* Làm tối nhẹ bức tranh tổng thể khi người dùng đang rê chuột vào 1 tầng */
+    .inferno-composition.has-hover .full-backdrop {
+      filter: brightness(0.55) saturate(0.75);
     }
 
-    .wing-left {
-      background-image: url('wing-left.png');
-      background-position: right center;
-    }
-
-    .wing-right {
-      background-image: url('wing-right.png');
-      background-position: left center;
-    }
-
-    .app-container.split-active .fresco-wing {
-      display: none;
-    }
-
-    /* Center Column: Each painted tier slice IS a standalone <button> element */
+    /* Khung chứa 10 nút bấm xếp chồng chính xác lên cột giữa của bức tranh */
     .funnel-slices {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 49.18%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      background: #08070a;
-      gap: 2px;
+      justify-content: space-between;
+      gap: 0;
     }
 
-    /* When hovering any tier button, dim the other tiers slightly so the hovered tier stands out */
-    .funnel-slices.has-hover .tier-btn:not(:hover):not(.active) {
-      filter: brightness(0.54) saturate(0.72);
+    /* Khi mở Reader ở chế độ chia đôi màn hình */
+    .app-container.split-active .inferno-composition {
+      max-width: 560px;
+    }
+
+    .app-container.split-active .full-backdrop {
+      display: none;
+    }
+
+    .app-container.split-active .funnel-slices {
+      position: static;
+      transform: none;
+      width: 100%;
     }
 
     .tier-btn {
@@ -140,7 +141,7 @@
       cursor: pointer;
       position: relative;
       line-height: 0;
-      transition: transform 0.24s ease, filter 0.24s ease, box-shadow 0.24s ease;
+      transition: transform 0.22s ease, filter 0.22s ease, opacity 0.22s ease;
     }
 
     .tier-btn img {
@@ -149,23 +150,37 @@
       height: auto;
       pointer-events: none;
       user-select: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Khi di chuột hoặc đang chọn tầng đó -> hiện ảnh cắt sắc nét & viền sáng */
+    .tier-btn:hover img,
+    .tier-btn:focus-visible img,
+    .tier-btn.active img {
+      opacity: 1;
+    }
+
+    /* Ở chế độ thu gọn (split-active), luôn hiện các tầng */
+    .app-container.split-active .tier-btn img {
+      opacity: 1;
     }
 
     .tier-btn:hover,
     .tier-btn:focus-visible {
       transform: scale(1.035);
-      filter: brightness(1.18) contrast(1.06) drop-shadow(0 0 14px rgba(235, 198, 115, 0.55));
+      filter: brightness(1.18) contrast(1.06) drop-shadow(0 0 14px rgba(235, 198, 115, 0.65));
       outline: none;
       z-index: 5;
     }
 
     .tier-btn.active {
       transform: scale(1.03);
-      filter: brightness(1.16) drop-shadow(0 0 16px rgba(201, 162, 77, 0.72));
+      filter: brightness(1.16) drop-shadow(0 0 16px rgba(201, 162, 77, 0.78));
       z-index: 6;
     }
 
-    /* Proportional widths matching the exact horizontal crop of each slice */
+    /* Chiều rộng khớp với từng tầng của phễu */
     .b-gate      { width: 100%; }
     .b-limbo     { width: 100%; }
     .b-lust      { width: 92.5%; }
@@ -186,7 +201,7 @@
       text-align: center;
     }
 
-    /* Right Reader Panel (Collapsed cleanly by default) */
+    /* Right Reader Panel */
     .reader-panel {
       width: 0;
       height: 0;
@@ -428,16 +443,6 @@
       border-radius: 8px;
     }
 
-    @media (max-width: 900px) {
-      .inferno-composition {
-        grid-template-columns: 1fr;
-        max-width: 560px;
-      }
-      .fresco-wing {
-        display: none;
-      }
-    }
-
     @media (max-width: 850px) {
       .app-container.split-active {
         flex-direction: column;
@@ -469,11 +474,11 @@
   <div class="map-panel" id="mapPanel">
     <h1 class="map-title">DANTE&rsquo;S INFERNO: 9 CIRCLES OF HELL</h1>
 
-    <div class="inferno-composition">
-      <!-- Left Flanking Medieval Fresco Component -->
-      <div class="fresco-wing wing-left" aria-hidden="true"></div>
+    <div class="inferno-composition" id="infernoComposition">
+      <!-- Bức tranh gốc liền mạch làm nền -->
+      <img src="inferno-clean-full.png" alt="Dante's Inferno Map" class="full-backdrop" />
 
-      <!-- Center Funnel: Each Tier of the Painting IS an Individual Interactive Button -->
+      <!-- 10 Nút bấm trong suốt xếp chồng lên từng tầng, chỉ sáng lên khi hover/chọn -->
       <div class="funnel-slices" id="funnelSlices">
         <button class="tier-btn b-gate" id="btn-gate" type="button" onclick="openRegion('gate')" aria-label="Gate of Hell">
           <img src="tier-gate.png" alt="Gate of Hell" />
@@ -515,9 +520,6 @@
           <img src="tier-treachery.png" alt="9. Treachery (Satan)" />
         </button>
       </div>
-
-      <!-- Right Flanking Medieval Fresco Component -->
-      <div class="fresco-wing wing-right" aria-hidden="true"></div>
     </div>
 
     <p class="map-hint">Click any circle in the illustration to inspect its Cantos.</p>
@@ -626,7 +628,6 @@
       return;
     }
 
-    // Highlight first matching glossary term on this line
     const key = matchingKeys[0];
     const entry = KEYWORD_GLOSSES[key];
     const idx = lineText.indexOf(entry.term);
@@ -799,14 +800,15 @@
   }
 
   (function initTierFocus() {
+    const composition = document.getElementById('infernoComposition');
     const container = document.getElementById('funnelSlices');
-    if (!container) return;
+    if (!composition || !container) return;
     const buttons = container.querySelectorAll('.tier-btn');
     buttons.forEach(btn => {
-      btn.addEventListener('mouseenter', () => container.classList.add('has-hover'));
-      btn.addEventListener('mouseleave', () => container.classList.remove('has-hover'));
-      btn.addEventListener('focus', () => container.classList.add('has-hover'));
-      btn.addEventListener('blur', () => container.classList.remove('has-hover'));
+      btn.addEventListener('mouseenter', () => composition.classList.add('has-hover'));
+      btn.addEventListener('mouseleave', () => composition.classList.remove('has-hover'));
+      btn.addEventListener('focus', () => composition.classList.add('has-hover'));
+      btn.addEventListener('blur', () => composition.classList.remove('has-hover'));
     });
   })();
 </script>
