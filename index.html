@@ -77,7 +77,7 @@
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
     }
 
-    /* Bức tranh nguyên bản liền khối, khớp 100% ở mọi kích thước */
+    /* Khung tranh giữ đúng tỷ lệ gốc 100% ở mọi trạng thái */
     .inferno-composition {
       position: relative;
       width: 100%;
@@ -88,10 +88,20 @@
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(201, 162, 77, 0.32);
     }
 
-    /* Khi mở Reader: crop nhẹ 2 cánh ngoài nhưng vẫn giữ tranh nền bao quanh phễu, không bao giờ lộ nền đen */
     .app-container.split-active .inferno-composition {
       max-width: 560px;
-      aspect-ratio: 10 / 9;
+    }
+
+    /* Bên trong khung tranh: zoom nhẹ vào trung tâm khi split-active mà vẫn khóa cứng tỷ lệ giữa ảnh nền và các vùng clip-path */
+    .composition-stage {
+      position: relative;
+      width: 100%;
+      transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+      transform-origin: center center;
+    }
+
+    .app-container.split-active .composition-stage {
+      transform: scale(1.42);
     }
 
     .full-backdrop {
@@ -103,30 +113,16 @@
       transition: filter 0.25s ease;
     }
 
-    .app-container.split-active .full-backdrop {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center center;
-    }
-
     /* Làm dịu tối nền xung quanh khi rê chuột vào hoặc đã chọn 1 tầng */
     .inferno-composition.has-hover .full-backdrop,
     .inferno-composition.has-active .full-backdrop {
-      filter: brightness(0.46) saturate(0.72);
+      filter: brightness(0.45) saturate(0.72);
     }
 
-    /* Lớp phủ tương tác khớp 1-1 tuyệt đối lên toàn bộ khung hình bức tranh */
+    /* Lớp phủ tương tác khớp 1-1 tuyệt đối lên toàn bộ bức tranh */
     .tier-overlay-layer {
       position: absolute;
       inset: 0;
-    }
-
-    .app-container.split-active .tier-overlay-layer {
-      width: 160%;
-      left: 50%;
-      transform: translateX(-50%);
-      height: 100%;
     }
 
     .tier-btn {
@@ -145,11 +141,10 @@
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
       pointer-events: none;
       user-select: none;
       opacity: 0;
-      transition: opacity 0.2s ease, filter 0.22s ease;
+      transition: opacity 0.18s ease, filter 0.22s ease;
     }
 
     /* Khi di chuột hoặc đang chọn tầng -> hiện vùng cắt sắc nét từ chính ảnh gốc */
@@ -157,47 +152,47 @@
     .tier-btn:focus-visible img,
     .tier-btn.active img {
       opacity: 1;
-      filter: brightness(1.18) contrast(1.06);
+      filter: brightness(1.22) contrast(1.08);
     }
 
     .tier-btn:hover,
     .tier-btn:focus-visible,
     .tier-btn.active {
-      filter: drop-shadow(0 0 14px rgba(235, 198, 115, 0.85));
+      filter: drop-shadow(0 0 14px rgba(235, 198, 115, 0.9));
       outline: none;
       z-index: 5;
     }
 
-    /* Tọa độ hình thang ôm sát từng tầng của phễu trên bức tranh gốc (tính theo % chiều rộng x chiều cao) */
+    /* Tọa độ hình thang ôm sát từng thanh dầm ngang & cột chéo trong tranh gốc */
     .b-gate {
-      clip-path: polygon(31.5% 2.0%, 68.5% 2.0%, 68.5% 25.2%, 31.5% 25.2%);
+      clip-path: polygon(31.2% 1.5%, 68.8% 1.5%, 68.8% 21.6%, 31.2% 21.6%);
     }
     .b-limbo {
-      clip-path: polygon(31.5% 25.3%, 68.5% 25.3%, 66.8% 33.4%, 33.2% 33.4%);
+      clip-path: polygon(31.2% 21.8%, 68.8% 21.8%, 67.2% 29.8%, 32.8% 29.8%);
     }
     .b-lust {
-      clip-path: polygon(33.2% 33.5%, 66.8% 33.5%, 65.1% 41.3%, 34.9% 41.3%);
+      clip-path: polygon(32.8% 30.0%, 67.2% 30.0%, 65.5% 37.6%, 34.5% 37.6%);
     }
     .b-gluttony {
-      clip-path: polygon(34.9% 41.4%, 65.1% 41.4%, 63.4% 49.0%, 36.6% 49.0%);
+      clip-path: polygon(34.5% 37.8%, 65.5% 37.8%, 63.8% 45.3%, 36.2% 45.3%);
     }
     .b-greed {
-      clip-path: polygon(36.6% 49.1%, 63.4% 49.1%, 61.7% 56.7%, 38.3% 56.7%);
+      clip-path: polygon(36.2% 45.5%, 63.8% 45.5%, 62.1% 53.0%, 37.9% 53.0%);
     }
     .b-anger {
-      clip-path: polygon(38.3% 56.8%, 61.7% 56.8%, 60.0% 64.4%, 40.0% 64.4%);
+      clip-path: polygon(37.9% 53.2%, 62.1% 53.2%, 60.4% 60.7%, 39.6% 60.7%);
     }
     .b-heresy {
-      clip-path: polygon(40.0% 64.5%, 60.0% 64.5%, 58.3% 72.1%, 41.7% 72.1%);
+      clip-path: polygon(39.6% 60.9%, 60.4% 60.9%, 58.7% 68.4%, 41.3% 68.4%);
     }
     .b-violence {
-      clip-path: polygon(41.7% 72.2%, 58.3% 72.2%, 56.6% 79.8%, 43.4% 79.8%);
+      clip-path: polygon(41.3% 68.6%, 58.7% 68.6%, 57.0% 76.1%, 43.0% 76.1%);
     }
     .b-fraud {
-      clip-path: polygon(43.4% 79.9%, 56.6% 79.9%, 55.2% 87.2%, 44.8% 87.2%);
+      clip-path: polygon(43.0% 76.3%, 57.0% 76.3%, 55.4% 83.8%, 44.6% 83.8%);
     }
     .b-treachery {
-      clip-path: polygon(44.8% 87.3%, 55.2% 87.3%, 55.2% 98.0%, 44.8% 98.0%);
+      clip-path: polygon(44.6% 84.0%, 55.4% 84.0%, 55.4% 98.2%, 44.6% 98.2%);
     }
 
     .map-hint {
@@ -483,50 +478,52 @@
     <h1 class="map-title">DANTE&rsquo;S INFERNO: 9 CIRCLES OF HELL</h1>
 
     <div class="inferno-composition" id="infernoComposition">
-      <!-- Bức tranh gốc liền mạch làm nền -->
-      <img src="inferno-clean-full.png" alt="Dante's Inferno Map" class="full-backdrop" />
+      <div class="composition-stage">
+        <!-- Bức tranh gốc liền mạch làm nền -->
+        <img src="inferno-clean-full.png" alt="Dante's Inferno Map" class="full-backdrop" />
 
-      <!-- 10 vùng tương tác cắt bằng clip-path ôm sát từng tầng trên chính bức tranh gốc -->
-      <div class="tier-overlay-layer" id="funnelSlices">
-        <button class="tier-btn b-gate" id="btn-gate" type="button" onclick="openRegion('gate')" aria-label="Gate of Hell">
-          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-        </button>
+        <!-- 10 vùng tương tác cắt bằng clip-path ôm sát từng tầng trên chính bức tranh gốc -->
+        <div class="tier-overlay-layer" id="funnelSlices">
+          <button class="tier-btn b-gate" id="btn-gate" type="button" onclick="openRegion('gate')" aria-label="Gate of Hell">
+            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
+          </button>
 
-        <button class="tier-btn b-limbo" id="btn-limbo" type="button" onclick="openRegion('limbo')" aria-label="1. Limbo">
-          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-        </button>
+          <button class="tier-btn b-limbo" id="btn-limbo" type="button" onclick="openRegion('limbo')" aria-label="1. Limbo">
+            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
+          </button>
 
-        <button class="tier-btn b-lust" id="btn-lust" type="button" onclick="openRegion('lust')" aria-label="2. Lust">
-          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-        </button>
+          <button class="tier-btn b-lust" id="btn-lust" type="button" onclick="openRegion('lust')" aria-label="2. Lust">
+            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
+          </button>
 
-        <button class="tier-btn b-gluttony" id="btn-gluttony" type="button" onclick="openRegion('gluttony')" aria-label="3. Gluttony">
-          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-        </button>
+          <button class="tier-btn b-gluttony" id="btn-gluttony" type="button" onclick="openRegion('gluttony')" aria-label="3. Gluttony">
+            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
+          </button>
 
-        <button class="tier-btn b-greed" id="btn-greed" type="button" onclick="openRegion('greed')" aria-label="4. Greed">
-          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-        </button>
+          <button class="tier-btn b-greed" id="btn-greed" type="button" onclick="openRegion('greed')" aria-label="4. Greed">
+            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
+          </button>
 
-        <button class="tier-btn b-anger" id="btn-anger" type="button" onclick="openRegion('anger')" aria-label="5. Anger">
-          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-        </button>
+          <button class="tier-btn b-anger" id="btn-anger" type="button" onclick="openRegion('anger')" aria-label="5. Anger">
+            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
+          </button>
 
-        <button class="tier-btn b-heresy" id="btn-heresy" type="button" onclick="openRegion('heresy')" aria-label="6. Heresy">
-          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-        </button>
+          <button class="tier-btn b-heresy" id="btn-heresy" type="button" onclick="openRegion('heresy')" aria-label="6. Heresy">
+            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
+          </button>
 
-        <button class="tier-btn b-violence" id="btn-violence" type="button" onclick="openRegion('violence')" aria-label="7. Violence">
-          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-        </button>
+          <button class="tier-btn b-violence" id="btn-violence" type="button" onclick="openRegion('violence')" aria-label="7. Violence">
+            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
+          </button>
 
-        <button class="tier-btn b-fraud" id="btn-fraud" type="button" onclick="openRegion('fraud')" aria-label="8. Fraud">
-          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-        </button>
+          <button class="tier-btn b-fraud" id="btn-fraud" type="button" onclick="openRegion('fraud')" aria-label="8. Fraud">
+            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
+          </button>
 
-        <button class="tier-btn b-treachery" id="btn-treachery" type="button" onclick="openRegion('treachery')" aria-label="9. Treachery (Satan)">
-          <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
-        </button>
+          <button class="tier-btn b-treachery" id="btn-treachery" type="button" onclick="openRegion('treachery')" aria-label="9. Treachery (Satan)">
+            <img src="inferno-clean-full.png" alt="" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
 
