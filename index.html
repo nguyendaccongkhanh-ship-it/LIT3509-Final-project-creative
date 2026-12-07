@@ -1212,7 +1212,7 @@
       box.appendChild(p2);
       container.appendChild(box);
     }
-
+if (window.Virgil) Virgil.attachToggle(canto.id, () => renderCanto(canto));
     setupStoryStage(canto.id);
   }
 
