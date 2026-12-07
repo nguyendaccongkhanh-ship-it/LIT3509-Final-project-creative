@@ -712,12 +712,6 @@
     <div class="story-stage-wrapper" id="storyStageWrapper">
       <div class="story-frame" id="storyFrame">
         <div id="sceneSlidesContainer"></div>
-        <div class="scene-caption-overlay">
-          <span class="scene-badge" id="sceneBadge">Scene I of VI</span>
-          <h3 class="scene-title" id="sceneTitle">The Dark Wood</h3>
-          <p class="scene-desc" id="sceneDesc">Lost at midlife within a savage, shadowed forest.</p>
-        </div>
-      </div>
 
       <div class="story-controls">
         <div class="scene-dots" id="sceneDots"></div>
@@ -890,7 +884,7 @@
 
     scenes.forEach((sc, idx) => {
       const slide = document.createElement("div");
-      slide.className = "scene-slide motion-" + (idx % 3) + (idx === 0 ? " active" : "");
+      slide.className = "scene-slide" + (idx === 0 ? " active" : "");
       slide.id = "scene-slide-" + idx;
 
       const img = document.createElement("img");
@@ -929,9 +923,6 @@
       el.classList.toggle("active", i === index);
     });
 
-    document.getElementById("sceneBadge").textContent = sc.badge;
-    document.getElementById("sceneTitle").textContent = sc.title;
-    document.getElementById("sceneDesc").textContent = sc.desc;
   }
 
   function observeStanzaScenes(scenes) {
