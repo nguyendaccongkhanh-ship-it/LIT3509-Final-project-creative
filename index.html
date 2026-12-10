@@ -37,6 +37,58 @@
       transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
+    /* Hidden YouTube Audio Container (keeps player active without showing video) */
+    .yt-hidden-audio {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      left: -9999px;
+      top: -9999px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Fixed Top-Right Audio Control */
+    .audio-toggle-btn {
+      position: fixed;
+      top: 1.15rem;
+      right: 1.5rem;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(20, 17, 22, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(201, 162, 77, 0.48);
+      color: #f4ece0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      transition: top 0.35s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .audio-toggle-btn:hover {
+      background: #2b2230;
+      border-color: #e6c373;
+      color: #fff;
+    }
+
+    .audio-toggle-btn.is-muted {
+      color: #9e9280;
+      border-color: rgba(201, 162, 77, 0.25);
+    }
+
+    /* Shift slightly below the sticky reader header when split view is active */
+    .app-container.split-active ~ .audio-toggle-btn {
+      top: 6.6rem;
+    }
+
     /* Left / Center Map & Story Stage */
     .map-panel {
       width: 100%;
@@ -528,6 +580,17 @@
     }
 
     @media (max-width: 850px) {
+      .audio-toggle-btn {
+        top: 0.75rem;
+        right: 0.75rem;
+        padding: 6px 11px;
+        font-size: 0.72rem;
+      }
+
+      .app-container.split-active ~ .audio-toggle-btn {
+        top: 0.75rem;
+      }
+
       .app-container.split-active {
         flex-direction: column;
       }
@@ -539,7 +602,7 @@
         position: static;
         border-right: none;
         border-bottom: 1px solid rgba(201, 162, 77, 0.28);
-        padding-top: 1.5rem;
+        padding-top: 2.75rem;
       }
 
       .scene-slide img {
@@ -675,6 +738,15 @@
   </div>
 </div>
 
+<!-- Hidden YouTube Player & Top-Right Mute Toggle -->
+<div class="yt-hidden-audio" aria-hidden="true">
+  <div id="ytAudioPlayer"></div>
+</div>
+<button type="button" class="audio-toggle-btn is-muted" id="audioToggleBtn" aria-label="Unmute background music" aria-pressed="true">
+  <span id="audioToggleIcon" aria-hidden="true">&#128263;</span>
+  <span id="audioToggleText">Muted</span>
+</button>
+
 <!-- External Data Files -->
 <script src="cantos.js"></script>
 <script src="glossary.js"></script>
@@ -712,7 +784,7 @@
     treachery: { title: "Circle 9: Treachery", cantos: [{ id: "c34", label: "Canto XXXIV", subtitle: "Cocytus & Lucifer" }] }
   };
 
-  /* Phân cảnh minh họa cho Cantos I – V (stanzaStart tính từ 0) */
+  /* Scene illustrations for Cantos I - V */
   const CANTO_SCENES = {
     c1: [
       {
@@ -880,6 +952,116 @@
     ]
   };
 
+  /* ============================================================
+     HIDDEN YOUTUBE BACKGROUND AUDIO CONTROLLER
+     Source: https://youtu.be/IgN1qjEioTI
+     ============================================================ */
+  const YOUTUBE_VIDEO_ID = "IgN1qjEioTI";
+  let ytPlayer = null;
+  let ytReady = false;
+  let userExplicitlyMuted = false;
+
+  const audioBtn = document.getElementById("audioToggleBtn");
+  const audioIcon = document.getElementById("audioToggleIcon");
+  const audioText = document.getElementById("audioToggleText");
+
+  function updateAudioUI(isPlayingUnmuted) {
+    if (!audioBtn) return;
+    const isMuted = !isPlayingUnmuted;
+    audioBtn.classList.toggle("is-muted", isMuted);
+    audioBtn.setAttribute("aria-pressed", String(isMuted));
+    audioBtn.setAttribute("aria-label", isMuted ? "Unmute background music" : "Mute background music");
+    audioIcon.innerHTML = isMuted ? "&#128263;" : "&#128266;";
+    audioText.textContent = isMuted ? "Muted" : "Sound On";
+  }
+
+  function startYouTubeAudio() {
+    if (!ytReady || !ytPlayer || userExplicitlyMuted) return;
+    ytPlayer.unMute();
+    ytPlayer.setVolume(35);
+    ytPlayer.playVideo();
+  }
+
+  function onFirstUserGesture(event) {
+    if (event.target.closest("#audioToggleBtn")) return;
+    if (!userExplicitlyMuted && ytReady && ytPlayer) {
+      startYouTubeAudio();
+    }
+  }
+
+  function removeGestureListeners() {
+    document.removeEventListener("click", onFirstUserGesture);
+    document.removeEventListener("keydown", onFirstUserGesture);
+    document.removeEventListener("touchstart", onFirstUserGesture);
+  }
+
+  window.onYouTubeIframeAPIReady = function () {
+    ytPlayer = new YT.Player("ytAudioPlayer", {
+      height: "1",
+      width: "1",
+      videoId: YOUTUBE_VIDEO_ID,
+      playerVars: {
+        autoplay: 1,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
+        loop: 1,
+        playlist: YOUTUBE_VIDEO_ID,
+        modestbranding: 1,
+        playsinline: 1,
+        rel: 0
+      },
+      events: {
+        onReady: function (event) {
+          ytReady = true;
+          event.target.setVolume(35);
+          event.target.playVideo();
+        },
+        onStateChange: function (event) {
+          if (event.data === YT.PlayerState.PLAYING) {
+            const unmuted = !ytPlayer.isMuted();
+            updateAudioUI(unmuted);
+            if (unmuted) removeGestureListeners();
+          } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.UNSTARTED) {
+            updateAudioUI(false);
+          } else if (event.data === YT.PlayerState.ENDED) {
+            ytPlayer.playVideo();
+          }
+        }
+      }
+    });
+  };
+
+  if (audioBtn) {
+    audioBtn.addEventListener("click", () => {
+      if (!ytReady || !ytPlayer) return;
+      const currentlyPlaying = ytPlayer.getPlayerState() === YT.PlayerState.PLAYING && !ytPlayer.isMuted();
+      if (currentlyPlaying) {
+        userExplicitlyMuted = true;
+        ytPlayer.mute();
+        updateAudioUI(false);
+      } else {
+        userExplicitlyMuted = false;
+        ytPlayer.unMute();
+        ytPlayer.setVolume(35);
+        ytPlayer.playVideo();
+        updateAudioUI(true);
+        removeGestureListeners();
+      }
+    });
+  }
+
+  document.addEventListener("click", onFirstUserGesture);
+  document.addEventListener("keydown", onFirstUserGesture);
+  document.addEventListener("touchstart", onFirstUserGesture, { passive: true });
+
+  (function loadYouTubeAPI() {
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    const firstScriptTag = document.getElementsByTagName("script")[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+  })();
+
   let activeScenes = [];
   let currentSceneIndex = 0;
   let sceneObserver = null;
@@ -887,7 +1069,7 @@
   let lastScrollTop = 0;
   let lastScrollTime = performance.now();
 
-  /* Đo tốc độ cuộn để điều chỉnh thời gian chuyển cảnh mượt hoặc nhanh */
+  /* Adjust crossfade speed based on reading scroll velocity */
   (function initScrollPaceTracker() {
     const readerPanel = document.getElementById("readerPanel");
     const storyFrame = document.getElementById("storyFrame");
