@@ -740,7 +740,7 @@
 <!-- External Data Files -->
 <script src="cantos.js"></script>
 <script src="glossary.js"></script>
-  <script src="virgil-script.js"></script>
+<script src="virgil-script.js"></script>
 <script src="virgil.js"></script>
 
 <script>
@@ -774,7 +774,7 @@
     treachery: { title: "Circle 9: Treachery", cantos: [{ id: "c34", label: "Canto XXXIV", subtitle: "Cocytus & Lucifer" }] }
   };
 
-  /* 6 Phân cảnh minh họa cho Canto I (stanzaStart tính từ 0) */
+  /* Phân cảnh minh họa cho Cantos I – V (stanzaStart tính từ 0) */
   const CANTO_SCENES = {
     c1: [
       {
@@ -818,6 +818,126 @@
         badge: "Scene VI of VI • Lines 112–136",
         title: "Setting Out Toward Eternity",
         desc: "Virgil leads the way toward the eternal realms as Dante follows faithfully behind."
+      }
+    ],
+    c2: [
+      {
+        stanzaStart: 0,
+        image: "canto2-scene1.jpg",
+        badge: "Scene I of IV • Lines 1–42",
+        title: "Dusk & Dante's Doubts",
+        desc: "As twilight falls over the earth, Dante hesitates before the perilous descent, questioning his worthiness."
+      },
+      {
+        stanzaStart: 14,
+        image: "canto2-scene2.jpg",
+        badge: "Scene II of IV • Lines 43–84",
+        title: "Beatrice Descends to Limbo",
+        desc: "Virgil recounts how radiant Beatrice descended from Heaven to summon him to Dante's rescue."
+      },
+      {
+        stanzaStart: 28,
+        image: "canto2-scene3.jpg",
+        badge: "Scene III of IV • Lines 85–120",
+        title: "The Three Blessed Ladies of Heaven",
+        desc: "Moved by the Virgin Mary and Saint Lucia, Beatrice hastens to aid her faithful poet."
+      },
+      {
+        stanzaStart: 40,
+        image: "canto2-scene4.jpg",
+        badge: "Scene IV of IV • Lines 121–142",
+        title: "Courage Restored at the Threshold",
+        desc: "Like blossoms opening in the morning sun, Dante's heart revives as they enter the wild path."
+      }
+    ],
+    c3: [
+      {
+        stanzaStart: 0,
+        image: "canto3-scene1.jpg",
+        badge: "Scene I of IV • Lines 1–21",
+        title: "The Gate of Hell",
+        desc: "Dante and Virgil stand before the dark portal inscribed with 'Abandon every hope, all you who enter.'"
+      },
+      {
+        stanzaStart: 7,
+        image: "canto3-scene2.jpg",
+        badge: "Scene II of IV • Lines 22–69",
+        title: "The Futile & The Uncommitted",
+        desc: "In the starless vestibule, cowards who lived without blame or praise chase a whirling banner stung by wasps."
+      },
+      {
+        stanzaStart: 23,
+        image: "canto3-scene3.jpg",
+        badge: "Scene III of IV • Lines 70–111",
+        title: "Charon on the River Acheron",
+        desc: "The white-haired ferryman with eyes of glowing flame rows the damned across the dark waters."
+      },
+      {
+        stanzaStart: 37,
+        image: "canto3-scene4.jpg",
+        badge: "Scene IV of IV • Lines 112–136",
+        title: "Earthquake & Crimson Flash",
+        desc: "A violent tremor shakes the weeping shore, and a blinding red flash strikes Dante senseless."
+      }
+    ],
+    c4: [
+      {
+        stanzaStart: 0,
+        image: "canto4-scene1.jpg",
+        badge: "Scene I of IV • Lines 1–66",
+        title: "The Sighing Abyss of Limbo",
+        desc: "Awakened by thunder, Dante descends into the First Circle where unbaptized souls sigh in grief without torment."
+      },
+      {
+        stanzaStart: 22,
+        image: "canto4-scene2.jpg",
+        badge: "Scene II of IV • Lines 67–105",
+        title: "The Four Great Poets of Antiquity",
+        desc: "Homer, Horace, Ovid, and Lucan welcome Virgil back and honor Dante as the sixth among their company."
+      },
+      {
+        stanzaStart: 35,
+        image: "canto4-scene3.jpg",
+        badge: "Scene III of IV • Lines 106–129",
+        title: "The Noble Castle & The Green Meadow",
+        desc: "Passing through seven gates, the poets enter a luminous citadel where ancient heroes dwell on fresh green lawns."
+      },
+      {
+        stanzaStart: 43,
+        image: "canto4-scene4.jpg",
+        badge: "Scene IV of IV • Lines 130–151",
+        title: "The Philosophic Family & Descent",
+        desc: "Aristotle sits surrounded by sages of antiquity before Virgil leads Dante out of the quiet air into darkness."
+      }
+    ],
+    c5: [
+      {
+        stanzaStart: 0,
+        image: "canto5-scene1.jpg",
+        badge: "Scene I of IV • Lines 1–24",
+        title: "Minos, Judge of Hell",
+        desc: "Snarling Minos wraps his tail around himself to assign each soul its circle."
+      },
+      {
+        stanzaStart: 9,
+        image: "canto5-scene2.jpg",
+        badge: "Scene II of IV • Lines 25–72",
+        title: "The Infernal Whirlwind",
+        desc: "The hellish storm drives the carnal sinners endlessly through pitch-black air."
+      },
+      {
+        stanzaStart: 25,
+        image: "canto5-scene3.jpg",
+        badge: "Scene III of IV • Lines 73–138",
+        title: "Paolo and Francesca",
+        desc: "Two lovers drift together like doves to recount how love led them to one death."
+      },
+      {
+        stanzaStart: 46,
+        image: "canto5-scene4.jpg",
+        badge: "Scene IV of IV • Lines 139–142",
+        title: "Dante Overcome by Pity",
+        desc: "Overwhelmed by grief and compassion, Dante faints and falls like a dead body."
       }
     ]
   };
@@ -1204,7 +1324,8 @@
       box.appendChild(p2);
       container.appendChild(box);
     }
-if (window.Virgil) Virgil.attachToggle(canto.id, () => renderCanto(canto));
+
+    if (window.Virgil) Virgil.attachToggle(canto.id, () => renderCanto(canto));
     setupStoryStage(canto.id);
   }
 
